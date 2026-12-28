@@ -392,9 +392,10 @@
       const SARAN_KEY = "portal_permaka_saran_v2";
       const AGENDA_KEY = "portal_permaka_agenda_v1";
       const SARAN_QUOTA_KEY = "portal_permaka_saran_quota_v1";
-      const DEFAULT_DRIVE_ALBUM_URL = "https://drive.google.com/drive/folders/1ymMznJMCIaFztSqFd-4q-0uxDboLKWoL";
+      const DEFAULT_DRIVE_ALBUM_URL = "https://drive.google.com/drive/folders/1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz";
 
       let isAdmin = false;
+      let adminPasswordCache = "";
       let editMode = false;
       let toastTimer = null;
 
@@ -440,7 +441,7 @@
           date: "31 Des 2026",
           category: "Selamatan & PHBI",
           desc: "Doa bersama, tahlilan, dan selamatan menyambut tahun baru di Masjid Jami'ul Ihsan.",
-          driveUrl: "https://drive.google.com/drive/folders/1ymMznJMCIaFztSqFd-4q-0uxDboLKWoL",
+          driveUrl: "https://drive.google.com/drive/folders/1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz",
           coverUrl: "",
         },
       ];
@@ -566,6 +567,7 @@
           const json = await res.json();
           if (json.status === "ok") {
             isAdmin = true;
+            adminPasswordCache = pwd;
             editMode = true;
             loginModal.classList.add("hidden");
             updateEditButtonUI();
@@ -604,7 +606,10 @@
           await fetch(AUTH_API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ portal_galeri: galeriItems }),
+            body: JSON.stringify({
+              password: adminPasswordCache,
+              portal_galeri: galeriItems,
+            }),
           });
         } catch (e) {}
       }
@@ -716,6 +721,7 @@
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({
                 action: "createGalleryFolder",
+                password: adminPasswordCache,
                 folderName: `${title} (${date})`,
               }),
             });
@@ -723,6 +729,8 @@
             if (json.status === "ok" && json.folderUrl) {
               driveUrl = json.folderUrl;
               showToast("Folder Google Drive otomatis dibuat! ✅");
+            } else {
+              showToast(json.message || "Gagal auto-folder Drive, pakai folder induk.");
             }
           }
 
@@ -732,7 +740,7 @@
             date,
             category,
             desc,
-            driveUrl: driveUrl || "https://drive.google.com/drive/folders/1ymMznJMCIaFztSqFd-4q-0uxDboLKWoL",
+            driveUrl: driveUrl || DEFAULT_DRIVE_ALBUM_URL,
             coverUrl,
           });
           saveGaleriLocal();
