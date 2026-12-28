@@ -108,8 +108,15 @@
     <header class="hero-glow rounded-[30px] p-5 sm:p-7 border border-white/10 shadow-2xl space-y-5">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl gold-gradient flex items-center justify-center text-teal-950 font-extrabold text-base shadow-lg shrink-0">
-            P
+          <!-- Logo PERMAKA permanen (tidak bisa diubah oleh siapa pun) -->
+          <div class="w-14 h-14 rounded-full p-0.5 gold-gradient shadow-xl shrink-0 overflow-hidden bg-white flex items-center justify-center ring-2 ring-amber-300/20">
+            <img
+              src="https://drive.google.com/thumbnail?id=18rrOd6ovgicHk6T1LUlJwLQh04_BF0F1&sz=w1000"
+              alt="Logo Resmi PERMAKA"
+              class="w-full h-full object-cover object-center rounded-full"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://drive.google.com/uc?export=view&id=18rrOd6ovgicHk6T1LUlJwLQh04_BF0F1';}else{this.style.display='none';this.nextElementSibling.classList.remove('hidden');}"
+            />
+            <span class="hidden text-teal-950 font-extrabold text-sm">P</span>
           </div>
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300/90">Assalamu'alaikum</p>
@@ -402,7 +409,7 @@
         {
           id: "naskah",
           title: "Naskah Pengajian",
-          desc: "& Tahlil NU",
+          desc: "Naskah MC, Tahlil",
           icon: "🎙️",
           bgClass: "bg-emerald-400/15 border-emerald-300/25",
           url: "https://sopianatstasuri-arch.github.io/naskah-pengajian/",
@@ -842,7 +849,7 @@
             month: "long",
             year: "numeric",
           });
-          return fmt.format(dateObj).replace(/\s*AH$/i, "") + " H";
+          return fmt.format(dateObj).replace(/\s*(AH|H)$/i, "") + " H";
         } catch (e) {
           try {
             const fmtFallback = new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
@@ -850,7 +857,7 @@
               month: "long",
               year: "numeric",
             });
-            return fmtFallback.format(dateObj).replace(/\s*AH$/i, "") + " H";
+            return fmtFallback.format(dateObj).replace(/\s*(AH|H)$/i, "") + " H";
           } catch (err) {
             return "";
           }
