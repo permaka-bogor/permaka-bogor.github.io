@@ -3,282 +3,877 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Preview Konsep Baru — Portal PERMAKA (Mobile App)</title>
+  <title>Portal Utama PERMAKA — Masjid Jami'ul Ihsan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
-      font-family: "Plus Jakarta Sans", sans-serif;
-      background: radial-gradient(circle at top, #172726 0%, #090f0f 100%);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 12px;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #071313;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(212, 175, 106, 0.20), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(15, 61, 62, 0.28), transparent 55%);
+      background-attachment: fixed;
       color: #f8fafc;
-    }
-    .font-arabic { font-family: "Amiri", serif; }
-
-    /* Bingkai HP Mockup */
-    .phone-frame {
-      width: 100%;
-      max-width: 390px;
-      height: 810px;
-      background: #071313;
-      border-radius: 44px;
-      border: 8px solid #1e293b;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212, 175, 106, 0.25);
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      flex-direction: column;
+      min-height: 100vh;
     }
 
-    /* Notch atas */
-    .phone-notch {
-      width: 120px;
-      height: 24px;
-      background: #020617;
-      border-radius: 0 0 16px 16px;
-      margin: 0 auto;
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
+    .font-arabic {
+      font-family: "Amiri", "Traditional Arabic", serif;
     }
-
-    /* Area scroll dalam HP */
-    .phone-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding-bottom: 92px;
-      scrollbar-width: none;
-    }
-    .phone-scroll::-webkit-scrollbar { display: none; }
 
     .hero-glow {
       background:
         radial-gradient(circle at 85% 15%, rgba(212, 175, 106, 0.30), transparent 48%),
         radial-gradient(circle at 10% 80%, rgba(16, 185, 129, 0.22), transparent 50%),
         linear-gradient(160deg, #0d2b2b 0%, #071313 100%);
+      border: 1px solid rgba(212, 175, 106, 0.22);
     }
 
     .glass-dark {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.10);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: rgba(212, 175, 106, 0.48);
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateY(-2px);
     }
 
     .gold-gradient {
       background: linear-gradient(135deg, #f3dfb3 0%, #d4af6a 55%, #b88c3e 100%);
     }
 
+    .input-dark {
+      background: rgba(7, 19, 19, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+    .input-dark::placeholder {
+      color: #94a3b8;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: #d4af6a;
+      box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.18);
+    }
+
     .bottom-nav {
-      background: rgba(10, 24, 24, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(212, 175, 106, 0.22);
+      background: rgba(10, 24, 24, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 106, 0.26);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { scrollbar-width: none; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: linear-gradient(135deg, #f3dfb3 0%, #d4af6a 100%);
+      color: #042f2e;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 640px) { #toast { bottom: 28px; } }
   </style>
 </head>
-<body>
+<body class="pb-28 sm:pb-16">
 
-  <!-- FRAME HP -->
-  <div class="phone-frame">
-    <div class="phone-notch"></div>
+  <div id="top" class="max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-7 space-y-6">
 
-    <div class="phone-scroll">
-      <!-- HEADER / HERO -->
-      <header class="hero-glow px-5 pt-11 pb-6 rounded-b-[32px] border-b border-white/10">
-        <div class="flex items-center justify-between mb-5">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl gold-gradient flex items-center justify-center text-teal-950 font-extrabold text-sm shadow-lg">
-              P
-            </div>
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300/90">Assalamu'alaikum</p>
-              <h1 class="text-sm font-extrabold text-white leading-tight">Portal PERMAKA</h1>
-            </div>
+    <!-- HERO HEADER (DARK EMERALD & GOLD) -->
+    <header class="hero-glow rounded-[32px] p-5 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Logo Resmi PERMAKA -->
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shrink-0 flex items-center justify-center shadow-lg select-none" style="background: #ffffff; padding: 1.5px;">
+            <svg viewBox="0 0 240 240" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Resmi PERMAKA">
+              <defs>
+                <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047" />
+                  <stop offset="100%" stop-color="#eab308" />
+                </linearGradient>
+                <linearGradient id="greenDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#15803d" />
+                  <stop offset="100%" stop-color="#16a34a" />
+                </linearGradient>
+                <linearGradient id="greenLime" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a3e635" />
+                  <stop offset="100%" stop-color="#65a30d" />
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="120" r="118" fill="#ffffff" />
+              <circle cx="120" cy="120" r="111" fill="url(#goldRing)" stroke="#0f172a" stroke-width="2" />
+              <circle cx="120" cy="120" r="76" fill="#050505" />
+              <path d="M94,68 L138,68 C168,68 182,88 180,114 C178,140 158,158 128,158 L116,158 L116,192 L94,172 Z" fill="url(#greenDark)" />
+              <path d="M126,98 C154,98 172,112 169,134 C166,152 146,166 116,166 L116,134 Z" fill="url(#greenLime)" />
+              <circle cx="123" cy="116" r="17" fill="#dc2626" />
+              <text x="58" y="122" font-family="Arial, sans-serif" font-size="18.5" font-weight="900" fill="#ffffff">PERMAKA</text>
+            </svg>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Aktif
-          </span>
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300/90">Assalamu'alaikum</p>
+            <h1 class="text-base sm:text-xl font-extrabold text-white truncate">Portal PERMAKA</h1>
+          </div>
         </div>
 
-        <p dir="rtl" lang="ar" class="font-arabic text-2xl text-amber-200/95 text-center leading-none mb-1.5">
+        <button id="toggleEditModeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-amber-300/25 text-amber-200 transition shrink-0">
+          🔐 Pengurus
+        </button>
+      </div>
+
+      <div class="text-center space-y-1.5">
+        <p dir="rtl" lang="ar" class="font-arabic text-2xl sm:text-3xl text-amber-200 leading-none">
           مسجد جامع الإحسان
         </p>
-        <p class="text-[11px] text-center text-slate-300/80 mb-5">
+        <p class="text-[11px] sm:text-xs font-semibold text-slate-300/85">
           Pemuda Remaja Kawakilan II • Pasarean, Pamijahan
         </p>
-
         <!-- TANGGAL & HARI OTOMATIS -->
-        <div class="flex justify-center mb-4">
-          <div class="glass-dark rounded-full px-3.5 py-1.5 inline-flex items-center gap-2 text-[11px] font-bold text-amber-200/95">
+        <div class="pt-1 flex justify-center">
+          <div class="glass-dark rounded-full px-3.5 py-1 inline-flex items-center gap-2 text-[11px] font-bold text-amber-200">
             <span>📅</span>
-            <span id="liveDateText">Memuat tanggal...</span>
+            <span id="todayText">-</span>
           </div>
         </div>
+      </div>
 
-        <!-- KARTU UTAMA UNGGULAN -->
-        <div class="gold-gradient rounded-2xl p-4 text-teal-950 shadow-xl">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">Agenda Terdekat</p>
-              <p class="text-sm font-extrabold mt-0.5">Selamatan &amp; Tahlilan</p>
-              <p class="text-[11px] font-semibold opacity-80">📅 31 Desember 2026 • Masjid Jami'ul Ihsan</p>
-            </div>
-            <div class="w-11 h-11 rounded-2xl bg-teal-950/15 flex items-center justify-center text-2xl shrink-0">
-              🎉
-            </div>
+      <!-- KARTU AGENDA TERDEKAT (EMAS ELEGAN) -->
+      <a href="#galeriSection" class="block gold-gradient rounded-2xl p-4 text-teal-950 shadow-xl hover:opacity-95 transition">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">Agenda Terdekat</p>
+            <p class="text-sm sm:text-base font-extrabold mt-0.5">Selamatan &amp; Tahlilan Tahun Baru</p>
+            <p class="text-[11px] font-semibold opacity-80">📅 31 Desember 2026 • Masjid Jami'ul Ihsan</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-teal-950/15 flex items-center justify-center text-2xl shrink-0">
+            🎉
           </div>
         </div>
-      </header>
+      </a>
+    </header>
 
-      <!-- MENU UTAMA (GRID 2x2 ALA APLIKASI) -->
-      <section class="px-5 pt-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-200/90">Layanan Utama</h2>
-          <span class="text-[10px] text-slate-400">4 Menu</span>
+    <!-- BAGIAN 1: PENGAJIAN PERMAKA -->
+    <section id="menuUtama" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">Pengajian PERMAKA</h2>
+        <span class="text-[11px] text-slate-400">Masjid Jami'ul Ihsan</span>
+      </div>
+      <div id="pengajianGrid" class="grid grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- BAGIAN 2: UNIT USAHA PB PERMAKA -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">Unit Usaha PB PERMAKA</h2>
+        <span class="text-[11px] text-slate-400">Badminton &amp; Kok</span>
+      </div>
+      <div id="badmintonGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- BAGIAN 3: GALERI KEGIATAN & DOKUMENTASI -->
+    <section id="galeriSection" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">Galeri Kegiatan</h2>
+        <span id="galeriCountLabel" class="text-[11px] font-semibold text-emerald-300">Arsip Foto &amp; Video</span>
+      </div>
+
+      <!-- Filter Kategori Dinamis -->
+      <div id="galeriFilterWrap" class="flex flex-wrap gap-1.5 px-1"></div>
+
+      <!-- Slider / Grid Kartu Dokumentasi -->
+      <div id="galeriGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <!-- Form Tambah Dokumentasi (Khusus Pengurus) -->
+      <div id="adminGaleriWrap" class="hidden glass-dark rounded-3xl p-5 space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-amber-200">📸 Tambah / Edit Dokumentasi (Pengurus)</h3>
+          <p class="text-[11px] text-slate-400">Kosongkan Link Album Google Drive untuk otomatis membuat folder baru di Drive.</p>
         </div>
+        <form id="galeriForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="galeriTitle" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Judul Kegiatan</label>
+            <input id="galeriTitle" type="text" placeholder="Cth: Selamatan &amp; Tahlilan Tahun Baru" class="input-dark w-full rounded-xl px-3 py-2 text-xs" required />
+          </div>
+          <div>
+            <label for="galeriDate" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Tanggal Kegiatan</label>
+            <input id="galeriDate" type="text" placeholder="Cth: 31 Des 2026" class="input-dark w-full rounded-xl px-3 py-2 text-xs" required />
+          </div>
+          <div>
+            <label for="galeriCategory" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori (Tulis Sendiri)</label>
+            <input id="galeriCategory" type="text" placeholder="Cth: Selamatan, Tahlilan..." class="input-dark w-full rounded-xl px-3 py-2 text-xs font-semibold" required />
+          </div>
+          <div>
+            <label for="galeriLink" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
+            <input id="galeriLink" type="url" placeholder="Kosongkan untuk auto-buat folder" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="galeriPhoto" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Foto Cover / Background (Opsional)</label>
+            <input id="galeriPhoto" type="url" placeholder="Tempel link foto Google Drive (akses: siapa saja yg punya link)" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="galeriDesc" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Keterangan Singkat</label>
+            <input id="galeriDesc" type="text" placeholder="Cth: Doa bersama &amp; tahlilan di Masjid Jami'ul Ihsan" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div class="sm:col-span-2 flex justify-end">
+            <button type="submit" class="gold-gradient text-teal-950 px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-lg">+ Simpan ke Galeri</button>
+          </div>
+        </form>
+      </div>
+    </section>
 
-        <div class="grid grid-cols-2 gap-3">
-          <a href="#" class="glass-dark rounded-2xl p-4 flex flex-col gap-3 active:scale-95 transition">
-            <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-300/25 flex items-center justify-center text-xl">💰</div>
+    <!-- BAGIAN 4: KOTAK MASUKAN, SARAN & SOLUSI -->
+    <section id="saranSection" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">Masukan, Saran &amp; Solusi</h2>
+        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/20">Privasi Aman</span>
+      </div>
+
+      <div class="glass-dark rounded-3xl p-5 space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Punya masukan atau usulan untuk kemajuan <strong class="text-amber-200">PERMAKA</strong>? Pesan Anda hanya dapat dilihat oleh <strong>Pengurus</strong>.
+        </p>
+
+        <form id="saranForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <h3 class="text-xs font-extrabold text-white">Keuangan</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5">Kas Pengajian</p>
+              <label for="saranName" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Nama (Boleh Kosong / Anonim)</label>
+              <input id="saranName" type="text" placeholder="Cth: Hamba Allah / Budi" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
             </div>
-          </a>
-
-          <a href="#" class="glass-dark rounded-2xl p-4 flex flex-col gap-3 active:scale-95 transition">
-            <div class="w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-300/25 flex items-center justify-center text-xl">🎙️</div>
             <div>
-              <h3 class="text-xs font-extrabold text-white">Naskah Pengajian</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5">&amp; Tahlil NU</p>
-            </div>
-          </a>
-
-          <a href="#" class="glass-dark rounded-2xl p-4 flex flex-col gap-3 active:scale-95 transition">
-            <div class="w-10 h-10 rounded-xl bg-sky-400/15 border border-sky-300/25 flex items-center justify-center text-xl">🏸</div>
-            <div>
-              <h3 class="text-xs font-extrabold text-white">Unit Usaha</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5">PB PERMAKA</p>
-            </div>
-          </a>
-
-          <a href="#" class="glass-dark rounded-2xl p-4 flex flex-col gap-3 active:scale-95 transition">
-            <div class="w-10 h-10 rounded-xl bg-rose-400/15 border border-rose-300/25 flex items-center justify-center text-xl">💬</div>
-            <div>
-              <h3 class="text-xs font-extrabold text-white">Saran Warga</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5">Kirim Aspirasi</p>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- GALERI KEGIATAN (SWIPE HORIZONTAL) -->
-      <section class="pt-5 space-y-3">
-        <div class="px-5 flex items-center justify-between">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-200/90">Galeri Kegiatan</h2>
-          <span class="text-[10px] text-emerald-300 font-semibold">Geser →</span>
-        </div>
-
-        <div class="flex gap-3 overflow-x-auto no-scrollbar px-5">
-          <!-- Album 1 -->
-          <div class="glass-dark rounded-2xl overflow-hidden min-w-[235px] shrink-0">
-            <div class="h-28 flex flex-col items-center justify-center gap-1" style="background: linear-gradient(135deg, #134e4a, #064e3b);">
-              <span class="text-3xl">🎉</span>
-              <span class="text-[10px] font-bold text-amber-200 bg-black/25 px-2.5 py-0.5 rounded-full">31 Des 2026</span>
-            </div>
-            <div class="p-3 space-y-1">
-              <h3 class="text-xs font-extrabold text-white">Selamatan &amp; Tahlilan Tahun Baru</h3>
-              <p class="text-[10px] text-slate-400">Masjid Jami'ul Ihsan</p>
-              <button type="button" class="mt-2 w-full py-1.5 rounded-xl gold-gradient text-teal-950 text-[10px] font-extrabold">
-                Buka Album Drive ↗
-              </button>
+              <label for="saranKategori" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori Saran</label>
+              <select id="saranKategori" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold">
+                <option value="Pengajian PERMAKA">🕌 Pengajian PERMAKA</option>
+                <option value="Unit Usaha PB PERMAKA">🏸 Unit Usaha PB PERMAKA</option>
+                <option value="Keuangan &amp; Kas">💰 Keuangan &amp; Kas</option>
+                <option value="Website &amp; Aplikasi">💻 Website &amp; Aplikasi</option>
+                <option value="Lainnya">📌 Lainnya</option>
+              </select>
             </div>
           </div>
 
-          <!-- Album 2 (Contoh) -->
-          <div class="glass-dark rounded-2xl overflow-hidden min-w-[235px] shrink-0 opacity-80">
-            <div class="h-28 flex flex-col items-center justify-center gap-1" style="background: linear-gradient(135deg, #1e3a5f, #0f172a);">
-              <span class="text-3xl">📸</span>
-              <span class="text-[10px] font-bold text-slate-300 bg-black/25 px-2.5 py-0.5 rounded-full">Segera Hadir</span>
-            </div>
-            <div class="p-3 space-y-1">
-              <h3 class="text-xs font-extrabold text-white">Dokumentasi Berikutnya</h3>
-              <p class="text-[10px] text-slate-400">Otomatis tersambung Drive</p>
-              <button type="button" class="mt-2 w-full py-1.5 rounded-xl bg-white/10 text-slate-300 text-[10px] font-bold">
-                Menyusul
-              </button>
-            </div>
+          <div>
+            <label for="saranIsi" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Masukan / Saran Anda</label>
+            <textarea id="saranIsi" rows="2" placeholder="Tuliskan saran atau hal yang perlu diperbaiki..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" required></textarea>
+            <p class="text-[11px] text-amber-200 bg-amber-400/10 border border-amber-300/20 rounded-xl px-3 py-1.5 mt-1.5">
+              🙏 Mohon menulis dengan <strong>bahasa yang sopan</strong> (Indonesia / Sunda). Kata kasar otomatis tidak dapat dikirim.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <!-- KOTAK SARAN CEPAT -->
-      <section class="px-5 pt-5">
-        <div class="glass-dark rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold text-white">💬 Kirim Saran Cepat</h2>
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200">Privasi Aman</span>
+          <div>
+            <label for="saranSolusi" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Usulan Solusi (Opsional)</label>
+            <textarea id="saranSolusi" rows="2" placeholder="Menurut Anda, solusi terbaiknya bagaimana?" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm"></textarea>
           </div>
-          <p class="text-[10px] text-slate-400 leading-relaxed">
-            Gunakan bahasa Indonesia atau Sunda yang sopan untuk kemajuan PERMAKA.
-          </p>
-          <button type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition">
-            Tulis Masukan &amp; Saran →
+
+          <p id="saranWarningText" class="hidden text-xs font-bold text-rose-200 bg-rose-500/20 border border-rose-400/30 rounded-xl px-3 py-2"></p>
+
+          <button id="saranSubmitBtn" type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg transition">
+            📨 Kirim Masukan &amp; Saran
           </button>
-        </div>
-      </section>
-    </div>
+        </form>
 
-    <!-- BOTTOM NAVIGATION BAR (MELAYANG DI HP) -->
-    <div class="absolute bottom-3 left-3 right-3 z-20">
-      <nav class="bottom-nav rounded-2xl px-4 py-2.5 flex items-center justify-between text-[10px] font-bold shadow-2xl">
-        <button type="button" class="flex flex-col items-center gap-0.5 text-amber-300">
-          <span class="text-base">🏠</span>
-          <span>Beranda</span>
-        </button>
-        <button type="button" class="flex flex-col items-center gap-0.5 text-slate-400">
-          <span class="text-base">📸</span>
-          <span>Galeri</span>
-        </button>
-        <button type="button" class="flex flex-col items-center gap-0.5 text-slate-400">
-          <span class="text-base">💬</span>
-          <span>Saran</span>
-        </button>
-        <button type="button" class="flex flex-col items-center gap-0.5 text-slate-400">
-          <span class="text-base">🔐</span>
-          <span>Pengurus</span>
-        </button>
-      </nav>
+        <!-- DAFTAR SARAN MASUK (KHUSUS PENGURUS) -->
+        <div id="adminSaranWrap" class="hidden pt-4 border-t border-white/10 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-amber-200">📥 Daftar Saran Masuk (Pengurus)</h3>
+              <p id="saranCountLabel" class="text-[11px] text-slate-400">0 masukan</p>
+            </div>
+            <button id="refreshSaranBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold">↻ Muat Ulang</button>
+          </div>
+          <div id="saranListContainer" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center pt-2">
+      <p class="text-[11px] text-slate-400">
+        © 2026 <strong>PERMAKA</strong> • Pemuda Remaja Kawakilan II
+      </p>
+    </footer>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (MELAYANG DI HP) -->
+  <div class="sm:hidden fixed bottom-3 left-3 right-3 z-40">
+    <nav class="bottom-nav rounded-2xl px-4 py-2.5 flex items-center justify-between text-[10px] font-bold shadow-2xl">
+      <a href="#top" class="flex flex-col items-center gap-0.5 text-amber-300">
+        <span class="text-base">🏠</span><span>Beranda</span>
+      </a>
+      <a href="#galeriSection" class="flex flex-col items-center gap-0.5 text-slate-300">
+        <span class="text-base">📸</span><span>Galeri</span>
+      </a>
+      <a href="#saranSection" class="flex flex-col items-center gap-0.5 text-slate-300">
+        <span class="text-base">💬</span><span>Saran</span>
+      </a>
+      <button id="bottomPengurusBtn" type="button" class="flex flex-col items-center gap-0.5 text-slate-300">
+        <span class="text-base">🔐</span><span>Pengurus</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL EDIT LINK MENU -->
+  <div id="editLinkModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/25 w-full max-w-md p-5 space-y-4 text-white">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">Atur Link Menu</h3>
+          <p class="text-xs text-slate-400">Masukkan URL lengkap (https://...)</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="editLinkForm" class="space-y-3">
+        <div>
+          <label for="inMenuTitle" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Nama Menu</label>
+          <input id="inMenuTitle" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" required />
+        </div>
+        <div>
+          <label for="inMenuUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link / URL</label>
+          <input id="inMenuUrl" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Simpan</button>
+        </div>
+      </form>
     </div>
   </div>
 
+  <!-- MODAL LOGIN PENGURUS -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/25 w-full max-w-sm p-5 space-y-4 text-white">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">Login Pengurus Portal</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Masukkan password untuk mengelola menu, galeri &amp; saran.</p>
+        </div>
+        <button id="closeLoginModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label for="inAdminPin" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Password Pengurus</label>
+          <input id="inAdminPin" type="password" placeholder="Masukkan password..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-bold text-center tracking-widest" required />
+        </div>
+        <p id="loginErrorText" class="hidden text-[11px] font-semibold text-rose-300 text-center">Password salah! Silakan coba lagi.</p>
+        <div class="flex gap-2">
+          <button id="cancelLoginModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
-      const dateEl = document.getElementById("liveDateText");
-      if (dateEl) {
-        const now = new Date();
-        dateEl.textContent = now.toLocaleDateString("id-ID", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
+      const STORAGE_KEY = "portal_utama_permaka_links_v1";
+      const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbxi86gWazeT5miqaoLQPFnsiItCUcyOJD5MKYN_HapgQmXEOW7IBOVqVz2AAXBaviZqnw/exec";
+
+      const DEFAULT_ITEMS = [
+        {
+          id: "keuangan",
+          group: "pengajian",
+          icon: "💰",
+          iconBg: "bg-amber-400/15 border-amber-300/25",
+          title: "Keuangan",
+          desc: "Kas Pengajian PERMAKA",
+          url: "https://sopianatstasuri-arch.github.io/keuangan-pengajian-permaka/",
+        },
+        {
+          id: "mc",
+          group: "pengajian",
+          icon: "🎙️",
+          iconBg: "bg-emerald-400/15 border-emerald-300/25",
+          title: "Naskah Pengajian",
+          desc: "& Tahlil NU Lengkap",
+          url: "https://sopianatstasuri-arch.github.io/naskah-pengajian/",
+        },
+        {
+          id: "jadwal",
+          group: "pengajian",
+          icon: "📅",
+          iconBg: "bg-teal-400/15 border-teal-300/25",
+          title: "Jadwal",
+          desc: "Segera Hadir",
+          url: "",
+        },
+        {
+          id: "absensi",
+          group: "pengajian",
+          icon: "✅",
+          iconBg: "bg-sky-400/15 border-sky-300/25",
+          title: "Absensi",
+          desc: "Segera Hadir",
+          url: "",
+        },
+        {
+          id: "kok-badminton",
+          group: "badminton",
+          icon: "🏸",
+          iconBg: "bg-emerald-400/15 border-emerald-300/25",
+          title: "Pembukuan Kok PB PERMAKA",
+          desc: "Laporan pemasukan, piutang & laba bersih unit usaha kok.",
+          url: "https://sopianatstasuri-arch.github.io/pembukuan-kok-PB-permaka/",
+        },
+      ];
+
+      let items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      let editMode = false;
+      let isAdmin = false;
+      let editingId = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) items = parsed;
+          }
+        } catch (e) {}
+      }
+
+      // Tanggal & Hari Otomatis
+      document.getElementById("todayText").textContent = new Date().toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+
+      function buildCard(item) {
+        const hasUrl = !!(item.url && item.url.trim());
+        const isExternal = hasUrl && /^https?:\/\//i.test(item.url.trim());
+        const card = document.createElement("div");
+        card.className = "glass-dark glass-card-hover rounded-2xl p-4 flex flex-col gap-3 cursor-pointer";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-10 h-10 rounded-xl border ${item.iconBg || "bg-white/10 border-white/15"} flex items-center justify-center text-xl shrink-0">
+              ${item.icon}
+            </div>
+            ${editMode
+              ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 text-[10px] font-bold">Edit</span>`
+              : `<span class="text-[11px] font-bold ${hasUrl ? "text-amber-300" : "text-slate-500"}">${isExternal ? "↗" : "→"}</span>`
+            }
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-white leading-snug">${item.title}</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${item.desc}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          if (editMode) { openEditModal(item); return; }
+          if (!hasUrl) { showToast(`Menu "${item.title}" segera hadir.`); return; }
+          if (isExternal) window.open(item.url.trim(), "_blank", "noopener,noreferrer");
+          else window.location.href = item.url.trim();
+        });
+        return card;
+      }
+
+      function render() {
+        const pg = document.getElementById("pengajianGrid");
+        const bg = document.getElementById("badmintonGrid");
+        pg.innerHTML = "";
+        bg.innerHTML = "";
+        items.forEach((it) => {
+          if (it.group === "badminton") bg.appendChild(buildCard(it));
+          else pg.appendChild(buildCard(it));
         });
       }
+
+      // Login & Pengurus
+      const toggleEditModeBtn = document.getElementById("toggleEditModeBtn");
+      const bottomPengurusBtn = document.getElementById("bottomPengurusBtn");
+      const loginModal = document.getElementById("loginModal");
+      const inAdminPin = document.getElementById("inAdminPin");
+      const loginErrorText = document.getElementById("loginErrorText");
+
+      function updateEditButtonUI() {
+        toggleEditModeBtn.textContent = editMode ? "✓ Selesai" : "🔐 Pengurus";
+        document.getElementById("adminSaranWrap").classList.toggle("hidden", !isAdmin);
+        document.getElementById("adminGaleriWrap").classList.toggle("hidden", !isAdmin);
+      }
+
+      function handlePengurusClick() {
+        if (editMode) {
+          editMode = false;
+          updateEditButtonUI();
+          render();
+          showToast("Mode Edit ditutup");
+        } else if (isAdmin) {
+          editMode = true;
+          updateEditButtonUI();
+          render();
+          showToast("Mode Edit aktif");
+        } else {
+          inAdminPin.value = "";
+          loginErrorText.classList.add("hidden");
+          loginModal.classList.remove("hidden");
+          setTimeout(() => inAdminPin.focus(), 80);
+        }
+      }
+
+      toggleEditModeBtn.addEventListener("click", handlePengurusClick);
+      if (bottomPengurusBtn) bottomPengurusBtn.addEventListener("click", handlePengurusClick);
+      document.getElementById("closeLoginModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
+      document.getElementById("cancelLoginModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pwd = inAdminPin.value.trim();
+        if (!pwd) return;
+        try {
+          const res = await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "checkPassword", password: pwd }),
+          });
+          const json = await res.json();
+          if (json.status === "ok") {
+            isAdmin = true;
+            editMode = true;
+            loginModal.classList.add("hidden");
+            updateEditButtonUI();
+            render();
+            renderGaleri();
+            pullSaranFromCloud();
+            pullGaleriFromCloud();
+            showToast("Mode Pengurus Aktif ✅");
+          } else {
+            loginErrorText.classList.remove("hidden");
+          }
+        } catch (err) {
+          loginErrorText.textContent = "Gagal terhubung ke server.";
+          loginErrorText.classList.remove("hidden");
+        }
+      });
+
+      // Modal Edit Link
+      const editModal = document.getElementById("editLinkModal");
+      function openEditModal(item) {
+        editingId = item.id;
+        document.getElementById("inMenuTitle").value = item.title;
+        document.getElementById("inMenuUrl").value = item.url || "";
+        editModal.classList.remove("hidden");
+      }
+      document.getElementById("closeModalBtn").addEventListener("click", () => editModal.classList.add("hidden"));
+      document.getElementById("cancelModalBtn").addEventListener("click", () => editModal.classList.add("hidden"));
+      document.getElementById("editLinkForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const t = items.find((x) => x.id === editingId);
+        if (t) {
+          t.title = document.getElementById("inMenuTitle").value.trim() || t.title;
+          t.url = document.getElementById("inMenuUrl").value.trim();
+          save();
+          render();
+          showToast("Link diperbarui ✅");
+        }
+        editModal.classList.add("hidden");
+      });
+
+      // ================= GALERI KEGIATAN =================
+      const GALERI_STORAGE_KEY = "portal_permaka_galeri_v1";
+      let galeriList = [
+        {
+          id: 1,
+          title: "Selamatan & Tahlilan Tahun Baru",
+          date: "31 Des 2026",
+          category: "Selamatan & PHBI",
+          desc: "Doa bersama, tahlilan, dan selamatan menyambut tahun baru di Masjid Jami'ul Ihsan.",
+          link: "https://drive.google.com/drive/folders/1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz?hl=ID",
+          photo: "",
+        },
+      ];
+      let activeGaleriCat = "all";
+      let editingGaleriId = null;
+
+      function loadGaleriLocal() {
+        try {
+          const raw = localStorage.getItem(GALERI_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) galeriList = parsed;
+          }
+          const tb = galeriList.find((g) => g.id === 1 && !g.link);
+          if (tb) tb.link = "https://drive.google.com/drive/folders/1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz?hl=ID";
+        } catch (e) {}
+      }
+      function saveGaleriLocal() { try { localStorage.setItem(GALERI_STORAGE_KEY, JSON.stringify(galeriList)); } catch (e) {} }
+      async function pushGaleriToCloud() {
+        try {
+          await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ portal_galeri: galeriList }),
+          });
+        } catch (e) {}
+      }
+      async function pullGaleriFromCloud() {
+        try {
+          const res = await fetch(AUTH_API_URL);
+          const json = await res.json();
+          if (json.status === "ok" && json.data && Array.isArray(json.data.portal_galeri) && json.data.portal_galeri.length > 0) {
+            galeriList = json.data.portal_galeri;
+            saveGaleriLocal();
+            renderGaleri();
+          }
+        } catch (e) {}
+      }
+      function normalizeDriveImageUrl(url) {
+        const trimmed = (url || "").trim();
+        if (!trimmed) return "";
+        const m = trimmed.match(/drive\.google\.com\/file\/d\/([^/]+)/i) || trimmed.match(/[?&]id=([^&]+)/i);
+        return (m && m[1]) ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : trimmed;
+      }
+
+      function renderGaleri() {
+        const grid = document.getElementById("galeriGrid");
+        const countEl = document.getElementById("galeriCountLabel");
+        const filterWrap = document.getElementById("galeriFilterWrap");
+
+        const uniqueCats = [...new Set(galeriList.map((g) => (g.category || "").trim()).filter(Boolean))];
+        if (uniqueCats.length <= 1) {
+          filterWrap.innerHTML = "";
+        } else {
+          let html = `<button type="button" data-gcat="all" class="px-3 py-1 rounded-full text-[11px] font-bold ${activeGaleriCat === "all" ? "gold-gradient text-teal-950" : "bg-white/10 text-slate-300"}">Semua</button>`;
+          uniqueCats.forEach((c) => {
+            html += `<button type="button" data-gcat="${c}" class="px-3 py-1 rounded-full text-[11px] font-bold ${activeGaleriCat === c ? "gold-gradient text-teal-950" : "bg-white/10 text-slate-300"}">${c}</button>`;
+          });
+          filterWrap.innerHTML = html;
+          filterWrap.querySelectorAll("[data-gcat]").forEach((b) => {
+            b.addEventListener("click", () => { activeGaleriCat = b.getAttribute("data-gcat"); renderGaleri(); });
+          });
+        }
+
+        const filtered = activeGaleriCat === "all" ? galeriList : galeriList.filter((g) => g.category === activeGaleriCat);
+        countEl.textContent = `${filtered.length} album`;
+        grid.innerHTML = "";
+
+        filtered.forEach((g) => {
+          const coverUrl = normalizeDriveImageUrl(g.photo);
+          const hasPhoto = coverUrl && /^https?:\/\//i.test(coverUrl);
+          const hasLink = g.link && /^https?:\/\//i.test(g.link.trim());
+          const card = document.createElement("article");
+          card.className = "glass-dark rounded-2xl overflow-hidden flex flex-col justify-between";
+          card.innerHTML = `
+            <div>
+              ${hasPhoto
+                ? `<div class="h-36 w-full overflow-hidden"><img src="${coverUrl}" alt="${g.title}" class="w-full h-full object-cover" /></div>`
+                : `<div class="h-32 w-full flex flex-col items-center justify-center gap-1" style="background:linear-gradient(135deg,#134e4a,#064e3b);">
+                    <span class="text-3xl">🎉</span>
+                    <span class="text-[10px] font-bold text-amber-200 bg-black/30 px-2.5 py-0.5 rounded-full">${g.date}</span>
+                  </div>`
+              }
+              <div class="p-4 space-y-1">
+                <h3 class="text-sm font-extrabold text-white">${g.title}</h3>
+                <p class="text-[11px] text-slate-400 leading-relaxed">${g.desc || ""}</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4 flex items-center gap-2">
+              ${hasLink
+                ? `<a href="${g.link.trim()}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 rounded-xl gold-gradient text-teal-950 text-[11px] font-extrabold text-center">Buka Album Drive ↗</a>`
+                : `<span class="flex-1 py-2 rounded-xl bg-white/10 text-slate-400 text-[11px] font-bold text-center">Menyusul</span>`
+              }
+              ${isAdmin ? `
+                <button type="button" data-edit-g="${g.id}" class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-200 text-xs font-bold">✏️</button>
+                <button type="button" data-del-g="${g.id}" class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">✕</button>
+              ` : ""}
+            </div>
+          `;
+          const eb = card.querySelector("[data-edit-g]");
+          if (eb) eb.addEventListener("click", () => {
+            editingGaleriId = g.id;
+            document.getElementById("galeriTitle").value = g.title || "";
+            document.getElementById("galeriDate").value = g.date || "";
+            document.getElementById("galeriCategory").value = g.category || "";
+            document.getElementById("galeriLink").value = g.link || "";
+            document.getElementById("galeriPhoto").value = g.photo || "";
+            document.getElementById("galeriDesc").value = g.desc || "";
+            document.getElementById("adminGaleriWrap").scrollIntoView({ behavior: "smooth" });
+          });
+          const db = card.querySelector("[data-del-g]");
+          if (db) db.addEventListener("click", () => {
+            galeriList = galeriList.filter((x) => x.id !== g.id);
+            saveGaleriLocal();
+            renderGaleri();
+            pushGaleriToCloud();
+            showToast("Album dihapus");
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("galeriForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = document.getElementById("galeriTitle").value.trim();
+        const date = document.getElementById("galeriDate").value.trim();
+        const category = document.getElementById("galeriCategory").value.trim() || "Kegiatan PERMAKA";
+        let link = document.getElementById("galeriLink").value.trim();
+        const photo = normalizeDriveImageUrl(document.getElementById("galeriPhoto").value.trim());
+        const desc = document.getElementById("galeriDesc").value.trim();
+        if (!title || !date) return;
+
+        if (!link) {
+          showToast("Membuat folder di Google Drive...");
+          try {
+            const res = await fetch(AUTH_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "createGalleryFolder",
+                folderName: title,
+                parentFolderId: "1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz",
+              }),
+            });
+            const json = await res.json();
+            if (json.status === "ok" && json.folderUrl) link = json.folderUrl;
+          } catch (err) {}
+        }
+
+        if (editingGaleriId !== null) {
+          const idx = galeriList.findIndex((x) => x.id === editingGaleriId);
+          if (idx !== -1) galeriList[idx] = { ...galeriList[idx], title, date, category, link, photo, desc };
+          editingGaleriId = null;
+        } else {
+          galeriList.unshift({ id: Date.now(), title, date, category, link, photo, desc });
+        }
+        saveGaleriLocal();
+        renderGaleri();
+        await pushGaleriToCloud();
+        e.target.reset();
+        showToast("Dokumentasi tersimpan ✅");
+      });
+
+      // ================= SARAN & MASUKAN =================
+      const SARAN_KEY = "portal_permaka_saran_v1";
+      let saranList = [];
+      function loadSaranLocal() { try { saranList = JSON.parse(localStorage.getItem(SARAN_KEY) || "[]"); } catch (e) {} }
+      function saveSaranLocal() { try { localStorage.setItem(SARAN_KEY, JSON.stringify(saranList)); } catch (e) {} }
+      async function pushSaranToCloud() {
+        try {
+          await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ portal_saran: saranList }),
+          });
+        } catch (e) {}
+      }
+      async function pullSaranFromCloud() {
+        try {
+          const res = await fetch(AUTH_API_URL);
+          const json = await res.json();
+          if (json.status === "ok" && json.data && Array.isArray(json.data.portal_saran)) {
+            saranList = json.data.portal_saran;
+            saveSaranLocal();
+            renderSaranList();
+          }
+        } catch (e) {}
+      }
+      function renderSaranList() {
+        const container = document.getElementById("saranListContainer");
+        document.getElementById("saranCountLabel").textContent = `${saranList.length} masukan`;
+        container.innerHTML = "";
+        saranList.forEach((s, idx) => {
+          const d = document.createElement("div");
+          d.className = "rounded-2xl border border-white/10 bg-black/25 p-3.5 text-xs space-y-1";
+          d.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-amber-200">${s.name || "Anonim"} • ${s.kategori}</strong>
+              <button type="button" data-ds="${idx}" class="text-rose-300 font-bold">✕</button>
+            </div>
+            <p class="text-slate-200"><strong>Saran:</strong> ${s.isi}</p>
+            ${s.solusi ? `<p class="text-slate-400"><strong>Solusi:</strong> ${s.solusi}</p>` : ""}
+          `;
+          d.querySelector("[data-ds]").addEventListener("click", () => {
+            saranList.splice(idx, 1);
+            saveSaranLocal();
+            renderSaranList();
+            pushSaranToCloud();
+          });
+          container.appendChild(d);
+        });
+      }
+      document.getElementById("refreshSaranBtn").addEventListener("click", () => { pullSaranFromCloud(); showToast("Memuat ulang..."); });
+
+      const BLOCKED_WORDS = ["anjing","babi","monyet","bangsat","kontol","memek","goblok","tolol","bodoh","bego","asu","anying","goblog","jurig","belegug"];
+      document.getElementById("saranForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const warn = document.getElementById("saranWarningText");
+        warn.classList.add("hidden");
+        const isi = document.getElementById("saranIsi").value.trim();
+        const name = document.getElementById("saranName").value.trim() || "Anonim";
+        const solusi = document.getElementById("saranSolusi").value.trim();
+        const kategori = document.getElementById("saranKategori").value;
+        const lower = (" " + name + " " + isi + " " + solusi + " ").toLowerCase();
+        if (BLOCKED_WORDS.some((w) => new RegExp("\\b" + w + "\\b").test(lower))) {
+          warn.textContent = "⚠️ Mohon gunakan bahasa yang sopan.";
+          warn.classList.remove("hidden");
+          return;
+        }
+        saranList.unshift({
+          id: Date.now(),
+          date: new Date().toLocaleString("id-ID") + " WIB",
+          name, kategori, isi, solusi
+        });
+        saveSaranLocal();
+        await pushSaranToCloud();
+        renderSaranList();
+        e.target.reset();
+        showToast("Saran berhasil dikirim ✅");
+      });
+
+      load();
+      loadGaleriLocal();
+      loadSaranLocal();
+      updateEditButtonUI();
+      render();
+      renderGaleri();
+      renderSaranList();
+      pullGaleriFromCloud();
     })();
   </script>
 </body>
