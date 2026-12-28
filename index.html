@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Utama PERMAKA — Masjid Jami'ul Ihsan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(212, 175, 106, 0.14), transparent 40%),
+        radial-gradient(circle at 10% 35%, rgba(16, 185, 129, 0.12), transparent 45%),
+        linear-gradient(180deg, #071313 0%, #050c0c 100%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .font-arabic { font-family: "Amiri", "Traditional Arabic", serif; }
+
+    .hero-glow {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(212, 175, 106, 0.28), transparent 48%),
+        radial-gradient(circle at 10% 80%, rgba(16, 185, 129, 0.22), transparent 50%),
+        linear-gradient(160deg, #0d2b2b 0%, #071313 100%);
+    }
+
+    .glass-dark {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .glass-dark-hover {
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .glass-dark-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 175, 106, 0.45);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #f3dfb3 0%, #d4af6a 55%, #b88c3e 100%);
+    }
+
+    .input-dark {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+    .input-dark::placeholder { color: #94a3b8; }
+    .input-dark:focus {
+      outline: none;
+      border-color: #d4af6a;
+      box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.18);
+    }
+
+    .bottom-nav {
+      background: rgba(10, 24, 24, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 106, 0.25);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%) translateY(16px);
+      background: linear-gradient(135deg, #f3dfb3, #d4af6a);
+      color: #071313;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 768px) { #toast { bottom: 28px; } }
+  </style>
+</head>
+<body class="pb-28 md:pb-14">
+
+  <div id="top" class="max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-6">
+
+    <!-- HERO HEADER -->
+    <header class="hero-glow rounded-[30px] p-5 sm:p-7 border border-white/10 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl gold-gradient flex items-center justify-center text-teal-950 font-extrabold text-base shadow-lg shrink-0">
+            P
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300/90">Assalamu'alaikum</p>
+            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">Portal PERMAKA</h1>
+          </div>
+        </div>
+
+        <button id="toggleEditModeBtn" type="button" class="px-3.5 py-2 rounded-full text-[11px] font-extrabold bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-300/30 transition shrink-0">
+          🔐 Pengurus
+        </button>
+      </div>
+
+      <div class="text-center space-y-1">
+        <p dir="rtl" lang="ar" class="font-arabic text-2xl sm:text-3xl text-amber-200/95 leading-snug">
+          مسجد جامع الإحسان
+        </p>
+        <p class="text-[11px] sm:text-xs text-slate-300/80">
+          Pemuda Remaja Kawakilan II • Pasarean, Pamijahan • Bogor
+        </p>
+      </div>
+
+      <!-- TANGGAL MASEHI & HIJRIAH OTOMATIS -->
+      <div class="flex justify-center">
+        <div class="glass-dark rounded-full px-4 py-1.5 inline-flex items-center gap-2 text-[11px] font-bold text-amber-200/95 text-center">
+          <span>📅</span>
+          <span id="liveDateText">Memuat tanggal...</span>
+        </div>
+      </div>
+
+      <!-- KARTU AGENDA TERDEKAT (EMAS ELEGAN) -->
+      <div class="relative gold-gradient rounded-2xl p-4 text-teal-950 shadow-xl hover:opacity-95 transition">
+        <a id="agendaCardLink" href="#galeriSection" class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">Agenda Terdekat</p>
+              <span id="agendaCountdownBadge" class="hidden px-2 py-0.5 rounded-full bg-teal-950/15 text-[10px] font-extrabold text-teal-950"></span>
+            </div>
+            <p id="agendaTitleText" class="text-sm sm:text-base font-extrabold mt-0.5 truncate">Selamatan &amp; Tahlilan Tahun Baru</p>
+            <p id="agendaSubText" class="text-[11px] font-semibold opacity-80 truncate">📅 31 Desember 2026 • Lapangan PB PERMAKA</p>
+          </div>
+          <div id="agendaIconBox" class="w-11 h-11 rounded-2xl bg-teal-950/15 flex items-center justify-center text-2xl shrink-0">
+            🎉
+          </div>
+        </a>
+        <button id="editAgendaBtn" type="button" class="hidden absolute -top-2 -right-2 px-2.5 py-1 rounded-full bg-teal-950 text-amber-200 text-[10px] font-extrabold shadow-lg border border-amber-300/40 hover:bg-teal-900">
+          ✏️ Edit Agenda
+        </button>
+      </div>
+    </header>
+
+    <!-- LAYANAN UTAMA (GRID 2x2) -->
+    <section id="menuSection" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-200/90">Layanan Utama</h2>
+        <span id="menuCountText" class="text-[11px] text-slate-400">4 Menu</span>
+      </div>
+
+      <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- GALERI KEGIATAN & DOKUMENTASI -->
+    <section id="galeriSection" class="space-y-3.5">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-4 rounded-full gold-gradient"></span>
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200/95">Galeri Kegiatan &amp; Dokumentasi</h2>
+        </div>
+        <span id="galeriCountLabel" class="text-[11px] text-slate-400 font-semibold">1 album</span>
+      </div>
+
+      <!-- Filter Kategori Dinamis -->
+      <div id="galeriFilterWrap" class="flex flex-wrap gap-2"></div>
+
+      <!-- Daftar Album -->
+      <div id="galeriGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <!-- FORM TAMBAH DOKUMENTASI (KHUSUS PENGURUS) -->
+      <div id="adminGaleriWrap" class="hidden glass-dark rounded-3xl p-5 space-y-4 border border-amber-300/25">
+        <div>
+          <h3 class="text-sm font-extrabold text-amber-200">📸 Tambah Dokumentasi Baru (Khusus Pengurus)</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Kosongkan link album Drive agar sistem otomatis membuatkan folder baru di Google Drive.</p>
+        </div>
+
+        <form id="galeriForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="galTitle" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Judul Kegiatan</label>
+              <input id="galTitle" type="text" placeholder="Cth: Santunan Anak Yatim" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" required />
+            </div>
+            <div>
+              <label for="galDate" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Tanggal Kegiatan</label>
+              <input id="galDate" type="text" placeholder="Cth: 12 Jan 2027" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" required />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="galCategory" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori (Tulis Bebas)</label>
+              <input id="galCategory" type="text" placeholder="Cth: PHBI / Pengajian / Kerja Bakti" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" required />
+            </div>
+            <div>
+              <label for="galDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
+              <input id="galDriveUrl" type="url" placeholder="Kosongkan untuk auto-buat folder Drive" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="galCoverUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Foto Cover / Background (Opsional)</label>
+            <input id="galCoverUrl" type="url" placeholder="Tempel link foto Google Drive (akses publik) atau kosongkan" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+          </div>
+
+          <div>
+            <label for="galDesc" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Keterangan Singkat</label>
+            <input id="galDesc" type="text" placeholder="Cth: Doa bersama &amp; tahlilan di Masjid Jami'ul Ihsan" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+          </div>
+
+          <div class="flex justify-end">
+            <button id="galSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold shadow-lg hover:opacity-95 transition">
+              + Simpan ke Galeri
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- KOTAK MASUKAN, SARAN & SOLUSI -->
+    <section id="saranSection" class="space-y-3.5">
+      <div class="glass-dark rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">💬 Masukan, Saran &amp; Solusi</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Gunakan bahasa Indonesia atau Sunda yang sopan (maks. 3 kali kirim per hari).</p>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Privasi Aman</span>
+        </div>
+
+        <form id="saranForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="saranName" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Nama (Opsional)</label>
+              <input id="saranName" type="text" placeholder="Kosongkan jika anonim" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label for="saranTopic" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Topik</label>
+              <select id="saranTopic" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm bg-[#0b1f1f]">
+                <option value="Kegiatan & Pengajian">Kegiatan &amp; Pengajian</option>
+                <option value="Keuangan & Transparansi">Keuangan &amp; Transparansi</option>
+                <option value="Unit Usaha PB PERMAKA">Unit Usaha PB PERMAKA</option>
+                <option value="Umum / Lainnya">Umum / Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="saranText" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Isi Masukan / Saran</label>
+            <textarea id="saranText" rows="3" placeholder="Tulis saran, masukan, atau solusi Anda untuk kemajuan PERMAKA..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm resize-none" required></textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="saranQuotaText" class="text-[11px] text-slate-400"></span>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow-lg">
+              Kirim Masukan &amp; Saran →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- DAFTAR SARAN MASUK (KHUSUS PENGURUS) -->
+      <div id="adminSaranWrap" class="hidden glass-dark rounded-3xl p-5 space-y-3 border border-amber-300/25">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-amber-200">📥 Daftar Saran Masuk (Khusus Pengurus)</h3>
+          <span id="saranCountLabel" class="text-[11px] text-slate-400">0 saran</span>
+        </div>
+        <div id="saranListContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <footer class="text-center pt-2">
+      <p class="text-[11px] text-slate-500">
+        © 2026 <strong class="text-slate-300">PERMAKA</strong> • Pemuda Remaja Kawakilan II — Masjid Jami'ul Ihsan
+      </p>
+    </footer>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (MELAYANG DI HP) -->
+  <div class="md:hidden fixed bottom-3 left-3 right-3 z-30">
+    <nav class="bottom-nav rounded-2xl px-4 py-2.5 flex items-center justify-between text-[10px] font-bold shadow-2xl">
+      <a href="#top" class="flex flex-col items-center gap-0.5 text-amber-300">
+        <span class="text-base">🏠</span>
+        <span>Beranda</span>
+      </a>
+      <a href="#galeriSection" class="flex flex-col items-center gap-0.5 text-slate-300">
+        <span class="text-base">📸</span>
+        <span>Galeri</span>
+      </a>
+      <a href="#saranSection" class="flex flex-col items-center gap-0.5 text-slate-300">
+        <span class="text-base">💬</span>
+        <span>Saran</span>
+      </a>
+      <button id="bottomPengurusBtn" type="button" class="flex flex-col items-center gap-0.5 text-slate-300">
+        <span class="text-base">🔐</span>
+        <span>Pengurus</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL LOGIN PENGURUS -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/25 w-full max-w-sm p-5 space-y-4 text-white">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">Login Pengurus PERMAKA</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Akses Edit Agenda, Galeri &amp; Daftar Saran.</p>
+        </div>
+        <button id="closeLoginModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label for="inAdminPwd" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Password Pengurus</label>
+          <input id="inAdminPwd" type="password" placeholder="Masukkan password..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-bold text-center tracking-widest" required />
+        </div>
+        <p id="loginErrorText" class="hidden text-[11px] font-semibold text-rose-400 text-center">Password salah!</p>
+        <div class="flex gap-2">
+          <button id="cancelLoginModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT AGENDA TERDEKAT -->
+  <div id="editAgendaModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/25 w-full max-w-md p-5 space-y-4 text-white">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">Edit Agenda Terdekat</h3>
+          <p class="text-xs text-slate-400">Ubah judul, tanggal, dan tempat acara.</p>
+        </div>
+        <button id="closeAgendaModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="editAgendaForm" class="space-y-3">
+        <div>
+          <label for="inAgendaTitle" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Judul Acara</label>
+          <input id="inAgendaTitle" type="text" placeholder="Cth: Selamatan &amp; Tahlilan Tahun Baru" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" required />
+        </div>
+        <div>
+          <label for="inAgendaDate" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Tanggal</label>
+          <input id="inAgendaDate" type="text" placeholder="Cth: 31 Desember 2026" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
+        <div>
+          <label for="inAgendaTargetISO" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Tanggal Hitung Mundur (Opsional)</label>
+          <input id="inAgendaTargetISO" type="date" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="inAgendaPlace" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Tempat / Lokasi</label>
+          <input id="inAgendaPlace" type="text" placeholder="Cth: Masjid Jami'ul Ihsan" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelAgendaModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Simpan Agenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbxi86gWazeT5miqaoLQPFnsiItCUcyOJD5MKYN_HapgQmXEOW7IBOVqVz2AAXBaviZqnw/exec";
+      const MENUS_KEY = "portal_permaka_menus_v2";
+      const GALERI_KEY = "portal_permaka_galeri_v2";
+      const SARAN_KEY = "portal_permaka_saran_v2";
+      const AGENDA_KEY = "portal_permaka_agenda_v1";
+      const SARAN_QUOTA_KEY = "portal_permaka_saran_quota_v1";
+
+      let isAdmin = false;
+      let editMode = false;
+      let toastTimer = null;
+
+      let menus = [
+        {
+          id: "keuangan",
+          title: "Keuangan",
+          desc: "Kas Pengajian",
+          icon: "💰",
+          bgClass: "bg-amber-400/15 border-amber-300/25",
+          url: "https://sopianatstasuri-arch.github.io/keuangan-pengajian-permaka/",
+        },
+        {
+          id: "naskah",
+          title: "Naskah Pengajian",
+          desc: "& Tahlil NU",
+          icon: "🎙️",
+          bgClass: "bg-emerald-400/15 border-emerald-300/25",
+          url: "https://sopianatstasuri-arch.github.io/naskah-pengajian/",
+        },
+        {
+          id: "pb",
+          title: "Unit Usaha",
+          desc: "PB PERMAKA",
+          icon: "🏸",
+          bgClass: "bg-sky-400/15 border-sky-300/25",
+          url: "https://sopianatstasuri-arch.github.io/pembukuan-kok-PB-permaka/",
+        },
+        {
+          id: "saran",
+          title: "Saran Warga",
+          desc: "Kirim Aspirasi",
+          icon: "💬",
+          bgClass: "bg-rose-400/15 border-rose-300/25",
+          url: "#saranSection",
+        },
+      ];
+
+      let galeriItems = [
+        {
+          id: "tahun-baru-2026",
+          title: "Selamatan & Tahlilan Tahun Baru",
+          date: "31 Des 2026",
+          category: "Selamatan & PHBI",
+          desc: "Doa bersama, tahlilan, dan selamatan menyambut tahun baru di Masjid Jami'ul Ihsan.",
+          driveUrl: "https://drive.google.com/drive/folders/1ymMznJMCIaFztSqFd-4q-0uxDboLKWoL",
+          coverUrl: "",
+        },
+      ];
+      let activeGaleriCategory = "Semua";
+
+      let saranList = [];
+
+      let agendaData = {
+        title: "Selamatan & Tahlilan Tahun Baru",
+        date: "31 Desember 2026",
+        place: "Lapangan PB PERMAKA",
+        targetISO: "2026-12-31",
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+      }
+
+      function normalizeDriveImageUrl(url) {
+        const raw = String(url || "").trim();
+        if (!raw) return "";
+        const m1 = raw.match(/\/file\/d\/([^/]+)/);
+        if (m1 && m1[1]) return `https://drive.google.com/uc?export=view&id=${m1[1]}`;
+        const m2 = raw.match(/[?&]id=([^&]+)/);
+        if (m2 && m2[1] && raw.includes("drive.google.com")) return `https://drive.google.com/uc?export=view&id=${m2[1]}`;
+        return raw;
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(MENUS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) menus = parsed;
+          }
+        } catch (e) {}
+      }
+
+      function render() {
+        const grid = document.getElementById("menuGrid");
+        const countEl = document.getElementById("menuCountText");
+        if (countEl) countEl.textContent = `${menus.length} Menu`;
+        if (!grid) return;
+        grid.innerHTML = "";
+        menus.forEach((m) => {
+          const isExternal = m.url && !m.url.startsWith("#");
+          const a = document.createElement("a");
+          a.href = m.url || "#";
+          if (isExternal) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          a.className = "glass-dark glass-dark-hover rounded-2xl p-4 sm:p-5 flex flex-col gap-3";
+          a.innerHTML = `
+            <div class="w-11 h-11 rounded-2xl border ${m.bgClass || "bg-white/10 border-white/15"} flex items-center justify-center text-xl">
+              ${m.icon || "📌"}
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-white leading-tight">${m.title}</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">${m.desc || ""}</p>
+            </div>
+          `;
+          grid.appendChild(a);
+        });
+      }
+
+      // ================= AUTH / LOGIN PENGURUS =================
+      const toggleEditModeBtn = document.getElementById("toggleEditModeBtn");
+      const bottomPengurusBtn = document.getElementById("bottomPengurusBtn");
+      const loginModal = document.getElementById("loginModal");
+      const inAdminPwd = document.getElementById("inAdminPwd");
+      const loginErrorText = document.getElementById("loginErrorText");
+
+      function updateEditButtonUI() {
+        toggleEditModeBtn.textContent = editMode ? "✓ Selesai" : "🔐 Pengurus";
+        document.getElementById("adminSaranWrap").classList.toggle("hidden", !isAdmin);
+        document.getElementById("adminGaleriWrap").classList.toggle("hidden", !isAdmin);
+        const editAgendaBtn = document.getElementById("editAgendaBtn");
+        if (editAgendaBtn) editAgendaBtn.classList.toggle("hidden", !isAdmin);
+      }
+
+      function handleAuthToggle() {
+        if (isAdmin) {
+          isAdmin = false;
+          editMode = false;
+          updateEditButtonUI();
+          renderGaleri();
+          showToast("Keluar dari mode Pengurus");
+        } else {
+          inAdminPwd.value = "";
+          loginErrorText.classList.add("hidden");
+          loginModal.classList.remove("hidden");
+          setTimeout(() => inAdminPwd.focus(), 80);
+        }
+      }
+
+      toggleEditModeBtn.addEventListener("click", handleAuthToggle);
+      if (bottomPengurusBtn) bottomPengurusBtn.addEventListener("click", handleAuthToggle);
+      document.getElementById("closeLoginModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
+      document.getElementById("cancelLoginModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pwd = inAdminPwd.value.trim();
+        if (!pwd) return;
+        const btn = e.target.querySelector('button[type="submit"]');
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Mengecek...";
+        loginErrorText.classList.add("hidden");
+
+        try {
+          const res = await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "checkPassword", password: pwd }),
+          });
+          const json = await res.json();
+          if (json.status === "ok") {
+            isAdmin = true;
+            editMode = true;
+            loginModal.classList.add("hidden");
+            updateEditButtonUI();
+            renderGaleri();
+            renderSaranList();
+            showToast("Berhasil masuk sebagai Pengurus ✅");
+          } else {
+            loginErrorText.classList.remove("hidden");
+            inAdminPwd.value = "";
+            inAdminPwd.focus();
+          }
+        } catch (err) {
+          loginErrorText.textContent = "Gagal terhubung ke server.";
+          loginErrorText.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      });
+
+      // ================= GALERI KEGIATAN =================
+      function loadGaleriLocal() {
+        try {
+          const raw = localStorage.getItem(GALERI_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) galeriItems = parsed;
+          }
+        } catch (e) {}
+      }
+      function saveGaleriLocal() {
+        try { localStorage.setItem(GALERI_KEY, JSON.stringify(galeriItems)); } catch (e) {}
+      }
+      async function pushGaleriToCloud() {
+        try {
+          await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ portal_galeri: galeriItems }),
+          });
+        } catch (e) {}
+      }
+      async function pullGaleriFromCloud() {
+        try {
+          const res = await fetch(AUTH_API_URL);
+          const json = await res.json();
+          if (json.status === "ok" && json.data && Array.isArray(json.data.portal_galeri) && json.data.portal_galeri.length > 0) {
+            galeriItems = json.data.portal_galeri;
+            saveGaleriLocal();
+            renderGaleri();
+          }
+        } catch (e) {}
+      }
+
+      function renderGaleri() {
+        const countEl = document.getElementById("galeriCountLabel");
+        const filterWrap = document.getElementById("galeriFilterWrap");
+        const grid = document.getElementById("galeriGrid");
+        if (countEl) countEl.textContent = `${galeriItems.length} album`;
+
+        const uniqueCats = [...new Set(galeriItems.map((g) => String(g.category || "").trim()).filter(Boolean))];
+        if (activeGaleriCategory !== "Semua" && !uniqueCats.includes(activeGaleriCategory)) {
+          activeGaleriCategory = "Semua";
+        }
+
+        filterWrap.innerHTML = "";
+        if (uniqueCats.length > 0) {
+          ["Semua", ...uniqueCats].forEach((cat) => {
+            const active = activeGaleriCategory === cat;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = active
+              ? "px-3.5 py-1.5 rounded-full text-[11px] font-extrabold gold-gradient text-teal-950"
+              : "px-3.5 py-1.5 rounded-full text-[11px] font-bold glass-dark text-slate-300 hover:text-white";
+            btn.textContent = cat;
+            btn.addEventListener("click", () => {
+              activeGaleriCategory = cat;
+              renderGaleri();
+            });
+            filterWrap.appendChild(btn);
+          });
+        }
+
+        const filtered = activeGaleriCategory === "Semua"
+          ? galeriItems
+          : galeriItems.filter((g) => String(g.category || "").trim() === activeGaleriCategory);
+
+        grid.innerHTML = "";
+        filtered.forEach((item, idx) => {
+          const coverImg = normalizeDriveImageUrl(item.coverUrl);
+          const card = document.createElement("div");
+          card.className = "glass-dark rounded-2xl overflow-hidden flex flex-col justify-between";
+          card.innerHTML = `
+            <div class="relative h-32 flex flex-col items-center justify-center gap-1 overflow-hidden" style="background: linear-gradient(135deg, #134e4a, #064e3b);">
+              ${coverImg
+                ? `<img src="${coverImg}" alt="${item.title}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />
+                   <div class="absolute inset-0 bg-black/35"></div>`
+                : `<span class="text-3xl relative z-10">🎉</span>`}
+              <span class="relative z-10 text-[10px] font-bold text-amber-200 bg-black/40 px-2.5 py-0.5 rounded-full">${item.date || ""}</span>
+              ${isAdmin ? `<button type="button" data-del-gal="${item.id || idx}" class="absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center">✕</button>` : ""}
+            </div>
+            <div class="p-4 flex flex-col justify-between gap-3 flex-1">
+              <div class="space-y-1">
+                ${item.category ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/20">${item.category}</span>` : ""}
+                <h3 class="text-sm font-extrabold text-white leading-snug">${item.title}</h3>
+                ${item.desc ? `<p class="text-[11px] text-slate-400 leading-relaxed">${item.desc}</p>` : ""}
+              </div>
+              <a href="${item.driveUrl || "#"}" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold text-center hover:opacity-95 transition">
+                📁 Buka Album Foto ↗
+              </a>
+            </div>
+          `;
+          const delBtn = card.querySelector("[data-del-gal]");
+          if (delBtn) {
+            delBtn.addEventListener("click", async () => {
+              galeriItems = galeriItems.filter((g) => String(g.id) !== String(item.id));
+              saveGaleriLocal();
+              renderGaleri();
+              await pushGaleriToCloud();
+              showToast("Album dihapus");
+            });
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("galeriForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = document.getElementById("galTitle").value.trim();
+        const date = document.getElementById("galDate").value.trim();
+        const category = document.getElementById("galCategory").value.trim();
+        let driveUrl = document.getElementById("galDriveUrl").value.trim();
+        const coverUrl = document.getElementById("galCoverUrl").value.trim();
+        const desc = document.getElementById("galDesc").value.trim();
+
+        const btn = document.getElementById("galSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+
+        try {
+          if (!driveUrl) {
+            const res = await fetch(AUTH_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "createGalleryFolder",
+                folderName: `${title} (${date})`,
+              }),
+            });
+            const json = await res.json();
+            if (json.status === "ok" && json.folderUrl) {
+              driveUrl = json.folderUrl;
+              showToast("Folder Google Drive otomatis dibuat! ✅");
+            }
+          }
+
+          galeriItems.unshift({
+            id: Date.now(),
+            title,
+            date,
+            category,
+            desc,
+            driveUrl: driveUrl || "https://drive.google.com/drive/folders/1ymMznJMCIaFztSqFd-4q-0uxDboLKWoL",
+            coverUrl,
+          });
+          saveGaleriLocal();
+          renderGaleri();
+          await pushGaleriToCloud();
+          e.target.reset();
+          showToast("Dokumentasi ditambahkan ke Galeri ✅");
+        } catch (err) {
+          showToast("Gagal menyimpan dokumentasi.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "+ Simpan ke Galeri";
+        }
+      });
+
+      // ================= SARAN & MASUKAN =================
+      const BAD_WORDS = ["anjing", "babi", "bangsat", "kontol", "memek", "goblok", "tolol", "bajingan", "kampret"];
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function getSaranQuota() {
+        try {
+          const raw = localStorage.getItem(SARAN_QUOTA_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.date === getTodayKey()) return parsed.count || 0;
+          }
+        } catch (e) {}
+        return 0;
+      }
+      function incSaranQuota() {
+        const count = getSaranQuota() + 1;
+        try {
+          localStorage.setItem(SARAN_QUOTA_KEY, JSON.stringify({ date: getTodayKey(), count }));
+        } catch (e) {}
+        updateSaranQuotaText();
+      }
+      function updateSaranQuotaText() {
+        const el = document.getElementById("saranQuotaText");
+        if (!el) return;
+        const sisa = Math.max(0, 3 - getSaranQuota());
+        el.textContent = `Sisa kirim hari ini: ${sisa}/3`;
+      }
+
+      function loadSaranLocal() {
+        try {
+          const raw = localStorage.getItem(SARAN_KEY);
+          if (raw) saranList = JSON.parse(raw) || [];
+        } catch (e) {}
+        updateSaranQuotaText();
+      }
+      function saveSaranLocal() {
+        try { localStorage.setItem(SARAN_KEY, JSON.stringify(saranList)); } catch (e) {}
+      }
+
+      function renderSaranList() {
+        const container = document.getElementById("saranListContainer");
+        const countEl = document.getElementById("saranCountLabel");
+        if (countEl) countEl.textContent = `${saranList.length} saran`;
+        if (!container) return;
+        if (saranList.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada saran masuk.</p>`;
+          return;
+        }
+        container.innerHTML = saranList.map((s) => `
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+              <span class="font-extrabold text-amber-200">${s.name || "Anonim"} • ${s.topic || "Umum"}</span>
+              <span class="text-slate-400">${s.time || ""}</span>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">${s.text}</p>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("saranForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (getSaranQuota() >= 3) {
+          showToast("Batas kirim saran hari ini (3×) sudah habis.");
+          return;
+        }
+        const name = document.getElementById("saranName").value.trim() || "Anonim";
+        const topic = document.getElementById("saranTopic").value;
+        const text = document.getElementById("saranText").value.trim();
+        const lower = text.toLowerCase();
+        if (BAD_WORDS.some((w) => lower.includes(w))) {
+          showToast("Mohon gunakan bahasa yang sopan 🙏");
+          return;
+        }
+        const now = new Date();
+        const timeStr = now.toLocaleString("id-ID", {
+          day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit",
+        }) + " WIB";
+
+        saranList.unshift({ id: Date.now(), name, topic, text, time: timeStr });
+        saveSaranLocal();
+        incSaranQuota();
+        renderSaranList();
+        e.target.reset();
+        showToast("Terima kasih! Saran Anda terkirim ✅");
+
+        try {
+          await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ portal_saran: saranList }),
+          });
+        } catch (err) {}
+      });
+
+      // ================= AGENDA TERDEKAT (BISA DIEDIT PENGURUS) =================
+      function getHijriDateLabel(dateObj) {
+        try {
+          const fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          });
+          return fmt.format(dateObj).replace(/\s*AH$/i, "") + " H";
+        } catch (e) {
+          try {
+            const fmtFallback = new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            });
+            return fmtFallback.format(dateObj).replace(/\s*AH$/i, "") + " H";
+          } catch (err) {
+            return "";
+          }
+        }
+      }
+
+      function renderLiveHeaderDate() {
+        const el = document.getElementById("liveDateText");
+        if (!el) return;
+        const now = new Date();
+        const masehi = now.toLocaleDateString("id-ID", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        const hijri = getHijriDateLabel(now);
+        el.textContent = hijri ? `${masehi} • ${hijri}` : masehi;
+      }
+
+      function parseTargetDateISO() {
+        if (agendaData.targetISO && /^\d{4}-\d{2}-\d{2}$/.test(agendaData.targetISO)) {
+          return new Date(agendaData.targetISO + "T00:00:00");
+        }
+        const raw = String(agendaData.date || "").toLowerCase();
+        const monthMap = {
+          januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5,
+          juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11,
+          jan: 0, feb: 1, mar: 2, apr: 3, jun: 5, jul: 6, agu: 7, sep: 8, okt: 9, nov: 10, des: 11,
+        };
+        const match = raw.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+        if (match && monthMap[match[2]] !== undefined) {
+          return new Date(Number(match[3]), monthMap[match[2]], Number(match[1]));
+        }
+        return null;
+      }
+
+      function loadAgendaLocal() {
+        try {
+          const raw = localStorage.getItem(AGENDA_KEY);
+          if (raw) agendaData = { ...agendaData, ...JSON.parse(raw) };
+        } catch (e) {}
+      }
+      function saveAgendaLocal() {
+        try { localStorage.setItem(AGENDA_KEY, JSON.stringify(agendaData)); } catch (e) {}
+      }
+      function renderAgenda() {
+        const tEl = document.getElementById("agendaTitleText");
+        const sEl = document.getElementById("agendaSubText");
+        const cEl = document.getElementById("agendaCountdownBadge");
+        if (tEl) tEl.textContent = agendaData.title || "Agenda PERMAKA";
+        if (sEl) sEl.textContent = `📅 ${agendaData.date || "-"} • ${agendaData.place || "-"}`;
+
+        if (cEl) {
+          const target = parseTargetDateISO();
+          if (target) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            target.setHours(0, 0, 0, 0);
+            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+            if (diffDays > 0) {
+              cEl.textContent = `${diffDays} hari lagi`;
+              cEl.classList.remove("hidden");
+            } else if (diffDays === 0) {
+              cEl.textContent = "Hari Ini!";
+              cEl.classList.remove("hidden");
+            } else {
+              cEl.classList.add("hidden");
+            }
+          } else {
+            cEl.classList.add("hidden");
+          }
+        }
+      }
+      async function pushAgendaToCloud() {
+        try {
+          await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ portal_agenda: agendaData }),
+          });
+        } catch (e) {}
+      }
+      async function pullAgendaFromCloud() {
+        try {
+          const res = await fetch(AUTH_API_URL);
+          const json = await res.json();
+          if (json.status === "ok" && json.data) {
+            if (json.data.portal_agenda) {
+              agendaData = { ...agendaData, ...json.data.portal_agenda };
+              saveAgendaLocal();
+              renderAgenda();
+            }
+            if (Array.isArray(json.data.portal_saran)) {
+              saranList = json.data.portal_saran;
+              saveSaranLocal();
+              renderSaranList();
+            }
+          }
+        } catch (e) {}
+      }
+
+      const editAgendaModal = document.getElementById("editAgendaModal");
+      document.getElementById("editAgendaBtn").addEventListener("click", () => {
+        document.getElementById("inAgendaTitle").value = agendaData.title || "";
+        document.getElementById("inAgendaDate").value = agendaData.date || "";
+        document.getElementById("inAgendaTargetISO").value = agendaData.targetISO || "";
+        document.getElementById("inAgendaPlace").value = agendaData.place || "";
+        editAgendaModal.classList.remove("hidden");
+      });
+      document.getElementById("closeAgendaModalBtn").addEventListener("click", () => editAgendaModal.classList.add("hidden"));
+      document.getElementById("cancelAgendaModalBtn").addEventListener("click", () => editAgendaModal.classList.add("hidden"));
+      document.getElementById("editAgendaForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        agendaData = {
+          title: document.getElementById("inAgendaTitle").value.trim() || "Agenda PERMAKA",
+          date: document.getElementById("inAgendaDate").value.trim() || "-",
+          targetISO: document.getElementById("inAgendaTargetISO").value || "",
+          place: document.getElementById("inAgendaPlace").value.trim() || "Masjid Jami'ul Ihsan",
+        };
+        saveAgendaLocal();
+        renderAgenda();
+        await pushAgendaToCloud();
+        editAgendaModal.classList.add("hidden");
+        showToast("Agenda terdekat diperbarui ✅");
+      });
+
+      // Init
+      renderLiveHeaderDate();
+      load();
+      loadAgendaLocal();
+      loadGaleriLocal();
+      loadSaranLocal();
+      updateEditButtonUI();
+      render();
+      renderAgenda();
+      renderGaleri();
+      renderSaranList();
+      pullAgendaFromCloud();
+      pullGaleriFromCloud();
+    })();
+  </script>
+</body>
+</html>
