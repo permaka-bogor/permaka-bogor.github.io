@@ -471,6 +471,52 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT ALBUM GALERI -->
+  <div id="editGaleriModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/25 w-full max-w-md p-5 space-y-4 text-white max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">Edit Album Galeri</h3>
+          <p class="text-xs text-slate-400">Ubah judul, tanggal, link Drive, atau foto cover/pamflet.</p>
+        </div>
+        <button id="closeEditGaleriModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="editGaleriForm" class="space-y-3">
+        <input id="editGalId" type="hidden" />
+        <div>
+          <label for="editGalTitle" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Judul Kegiatan</label>
+          <input id="editGalTitle" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" required />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editGalDate" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Tanggal</label>
+            <input id="editGalDate" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+          </div>
+          <div>
+            <label for="editGalCategory" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori</label>
+            <input id="editGalCategory" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+          </div>
+        </div>
+        <div>
+          <label for="editGalDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
+          <input id="editGalDriveUrl" type="url" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="editGalCoverUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Foto Cover / Pamflet (Opsional)</label>
+          <input id="editGalCoverUrl" type="url" placeholder="Tempel link Google Drive foto" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="editGalDesc" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Keterangan Singkat</label>
+          <input id="editGalDesc" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelEditGaleriModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1043,7 +1089,12 @@
                    <div class="absolute inset-0 bg-black/35"></div>`
                 : `<span class="text-3xl relative z-10">🎉</span>`}
               <span class="relative z-10 text-[10px] font-bold text-amber-200 bg-black/40 px-2.5 py-0.5 rounded-full">${item.date || ""}</span>
-              ${isAdmin ? `<button type="button" data-del-gal="${item.id || idx}" class="absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center">✕</button>` : ""}
+              ${isAdmin ? `
+                <div class="absolute top-2 right-2 z-20 flex items-center gap-1.5">
+                  <button type="button" data-edit-gal="${item.id || idx}" title="Edit Album" class="w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-300 text-teal-950 text-xs font-bold flex items-center justify-center shadow">✏️</button>
+                  <button type="button" data-del-gal="${item.id || idx}" title="Hapus Album" class="w-7 h-7 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow">✕</button>
+                </div>
+              ` : ""}
             </div>
             <div class="p-4 flex flex-col justify-between gap-3 flex-1">
               <div class="space-y-1">
@@ -1056,6 +1107,19 @@
               </a>
             </div>
           `;
+          const editBtn = card.querySelector("[data-edit-gal]");
+          if (editBtn) {
+            editBtn.addEventListener("click", () => {
+              document.getElementById("editGalId").value = String(item.id);
+              document.getElementById("editGalTitle").value = item.title || "";
+              document.getElementById("editGalDate").value = item.date || "";
+              document.getElementById("editGalCategory").value = item.category || "";
+              document.getElementById("editGalDriveUrl").value = item.driveUrl || "";
+              document.getElementById("editGalCoverUrl").value = item.coverUrl || "";
+              document.getElementById("editGalDesc").value = item.desc || "";
+              document.getElementById("editGaleriModal").classList.remove("hidden");
+            });
+          }
           const delBtn = card.querySelector("[data-del-gal]");
           if (delBtn) {
             delBtn.addEventListener("click", async () => {
@@ -1069,6 +1133,34 @@
           grid.appendChild(card);
         });
       }
+
+      const editGaleriModal = document.getElementById("editGaleriModal");
+      document.getElementById("closeEditGaleriModalBtn")?.addEventListener("click", () => editGaleriModal.classList.add("hidden"));
+      document.getElementById("cancelEditGaleriModalBtn")?.addEventListener("click", () => editGaleriModal.classList.add("hidden"));
+      editGaleriModal?.addEventListener("click", (e) => {
+        if (e.target === editGaleriModal) editGaleriModal.classList.add("hidden");
+      });
+      document.getElementById("editGaleriForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const targetId = String(document.getElementById("editGalId").value);
+        const idx = galeriItems.findIndex((g) => String(g.id) === targetId);
+        if (idx >= 0) {
+          galeriItems[idx] = {
+            ...galeriItems[idx],
+            title: document.getElementById("editGalTitle").value.trim(),
+            date: document.getElementById("editGalDate").value.trim(),
+            category: document.getElementById("editGalCategory").value.trim(),
+            driveUrl: document.getElementById("editGalDriveUrl").value.trim() || DEFAULT_DRIVE_ALBUM_URL,
+            coverUrl: document.getElementById("editGalCoverUrl").value.trim(),
+            desc: document.getElementById("editGalDesc").value.trim(),
+          };
+          saveGaleriLocal();
+          renderGaleri();
+          await pushGaleriToCloud();
+          editGaleriModal.classList.add("hidden");
+          showToast("Album galeri diperbarui ✅");
+        }
+      });
 
       document.getElementById("galeriForm").addEventListener("submit", async (e) => {
         e.preventDefault();
