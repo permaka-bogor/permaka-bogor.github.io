@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direktori UMKM — PERMAKA Bogor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(212, 175, 106, 0.14), transparent 40%),
+        radial-gradient(circle at 10% 35%, rgba(16, 185, 129, 0.12), transparent 45%),
+        linear-gradient(180deg, #071313 0%, #050c0c 100%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .glass-dark {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f3dfb3 0%, #d4af6a 55%, #b88c3e 100%);
+    }
+    .input-dark {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+    }
+    .input-dark::placeholder { color: #94a3b8; }
+    .input-dark:focus {
+      outline: none;
+      border-color: #d4af6a;
+      box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.18);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: linear-gradient(135deg, #f3dfb3, #d4af6a);
+      color: #071313;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="pb-12">
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-5">
+
+    <!-- HEADER -->
+    <header class="glass-dark rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-amber-300/20">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl gold-gradient text-teal-950 flex items-center justify-center text-2xl shrink-0 shadow-lg">
+          🛍️
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-amber-200 leading-tight truncate">UMKM Warga Kawakilan II</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">Etalase Usaha &amp; Jasa — PERMAKA Bogor</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="https://permaka-bogor.github.io/" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-amber-200 transition">
+          ← Portal
+        </a>
+        <button id="loginToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/30 text-xs font-extrabold text-amber-100 transition">
+          🔐 Pengurus
+        </button>
+        <button id="addUmkmBtn" type="button" class="admin-only hidden px-3.5 py-2 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold shadow transition">
+          + Tambah UMKM
+        </button>
+      </div>
+    </header>
+
+    <!-- BANNER INFO & AJAKAN -->
+    <section class="rounded-2xl p-4 bg-gradient-to-r from-emerald-900/60 to-teal-900/40 border border-emerald-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <p class="text-xs sm:text-sm font-extrabold text-emerald-200">🤝 Dukung Ekonomi Warga Sendiri!</p>
+        <p class="text-[11px] text-slate-300">Cari jajanan, kebutuhan harian, atau jasa tetangga di Kawakilan II. Langsung pesan via WhatsApp.</p>
+      </div>
+      <button id="registerWaBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0 transition shadow">
+        💬 Daftarkan Usaha via WA
+      </button>
+    </section>
+
+    <!-- PENCARIAN & FILTER KATEGORI -->
+    <section class="glass-dark rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-70">🔍</span>
+          <input id="searchInput" type="text" placeholder="Cari kopi, warung, seblak, servis, dll..." class="input-dark w-full rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-sm" />
+        </div>
+        <span id="countLabel" class="text-[11px] font-bold text-slate-400 px-1 whitespace-nowrap">0 usaha</span>
+      </div>
+
+      <div id="categoryFilterWrap" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-cat="Semua" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold gold-gradient text-teal-950 shrink-0">Semua</button>
+        <button type="button" data-cat="Kuliner" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/10 shrink-0">🍜 Kuliner</button>
+        <button type="button" data-cat="Warung" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/10 shrink-0">🛒 Warung</button>
+        <button type="button" data-cat="Jasa" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/10 shrink-0">🔧 Jasa</button>
+        <button type="button" data-cat="Lainnya" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200 border border-white/10 shrink-0">👕 Lainnya</button>
+      </div>
+    </section>
+
+    <!-- GRID DAFTAR UMKM -->
+    <section id="umkmGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></section>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState" class="hidden glass-dark rounded-3xl p-8 text-center space-y-2">
+      <div class="text-4xl">🔎</div>
+      <p class="text-sm font-extrabold text-amber-200">Usaha tidak ditemukan</p>
+      <p class="text-xs text-slate-400">Coba kata kunci lain atau pilih kategori <strong>Semua</strong>.</p>
+    </div>
+
+    <!-- TOMBOL TAMPILKAN LEBIH BANYAK (PAGINATION) -->
+    <div id="loadMoreWrap" class="hidden flex justify-center pt-1">
+      <button id="loadMoreBtn" type="button" class="px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-amber-300/35 text-xs font-extrabold text-amber-200 transition">
+        ⬇ Tampilkan Lebih Banyak
+      </button>
+    </div>
+
+    <footer class="text-center text-[11px] text-slate-500 pt-4">
+      © 2026 <strong class="text-slate-300">PERMAKA Bogor</strong> • Pemuda Remaja Kawakilan II
+    </footer>
+  </div>
+
+  <!-- MODAL LOGIN PENGURUS -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl border border-amber-300/30 w-full max-w-xs p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-amber-200">Login Pengurus UMKM</h2>
+        <button id="closeLoginBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label for="adminPwdInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Password Pengurus</label>
+          <input id="adminPwdInput" type="password" placeholder="Masukkan password..." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-bold text-center tracking-widest" required />
+        </div>
+        <p id="loginErr" class="hidden text-[11px] font-bold text-rose-400 text-center">Password salah!</p>
+        <div class="flex gap-2">
+          <button id="cancelLoginBtn" type="button" class="flex-1 py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT UMKM -->
+  <div id="umkmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#0b1f1f] rounded-3xl border border-amber-300/30 w-full max-w-md p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <h2 id="umkmModalTitle" class="text-sm font-extrabold text-amber-200">Tambah UMKM Baru</h2>
+        <button id="closeUmkmModalBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="umkmForm" class="space-y-3">
+        <input id="inId" type="hidden" />
+        <div class="grid grid-cols-4 gap-2">
+          <div class="col-span-1">
+            <label for="inIcon" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Ikon</label>
+            <input id="inIcon" type="text" value="🍜" maxlength="4" class="input-dark w-full rounded-xl px-2 py-2.5 text-center text-lg" required />
+          </div>
+          <div class="col-span-3">
+            <label for="inName" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Nama Usaha / Toko</label>
+            <input id="inName" type="text" placeholder="Cth: Warung Kopi Kang Asep" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" required />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="inCategory" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Kategori</label>
+            <input id="inCategory" type="text" list="categoryOptions" placeholder="Pilih atau ketik kategori..." class="input-dark w-full rounded-xl px-3 py-2.5 text-xs bg-[#0b1f1f]" required />
+            <datalist id="categoryOptions">
+              <option value="Kuliner"></option>
+              <option value="Warung"></option>
+              <option value="Jasa"></option>
+              <option value="Lainnya"></option>
+            </datalist>
+          </div>
+          <div>
+            <label for="inOwner" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Pemilik</label>
+            <input id="inOwner" type="text" placeholder="Cth: Kang Asep" class="input-dark w-full rounded-xl px-3 py-2.5 text-xs" required />
+          </div>
+        </div>
+        <div>
+          <label for="inDesc" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Deskripsi Singkat / Produk</label>
+          <textarea id="inDesc" rows="2" placeholder="Cth: Kopi seduh, gorengan hangat, mie rebus & es teh manis." class="input-dark w-full rounded-xl px-3.5 py-2 text-xs resize-none" required></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="inWa" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">No. WhatsApp</label>
+            <input id="inWa" type="tel" placeholder="081234567890" class="input-dark w-full rounded-xl px-3 py-2 text-xs" required />
+          </div>
+          <div>
+            <label for="inHours" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Jam Buka</label>
+            <input id="inHours" type="text" placeholder="07.00 - 21.00" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelUmkmModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "umkm_permaka_list_v1";
+      const ADMIN_PASSWORD = "permakabisa123";
+      const PAGE_SIZE = 6;
+
+      const CATEGORY_ICONS = {
+        kuliner: "🍜",
+        warung: "🛒",
+        jasa: "🔧",
+        lainnya: "👕",
+        kopi: "☕",
+        bengkel: "🔧",
+        laundry: "🧺",
+        fashion: "👕",
+        pakaian: "👕",
+        pertanian: "🌾",
+        kesehatan: "🩺",
+        pendidikan: "📚",
+      };
+
+      function getIconByCategory(cat) {
+        const key = String(cat || "").trim().toLowerCase();
+        if (!key) return "🛍️";
+        if (CATEGORY_ICONS[key]) return CATEGORY_ICONS[key];
+        for (const [k, icon] of Object.entries(CATEGORY_ICONS)) {
+          if (key.includes(k)) return icon;
+        }
+        return "🏷️";
+      }
+
+      let isAdmin = false;
+      let activeCategory = "Semua";
+      let visibleCount = PAGE_SIZE;
+      let toastTimer = null;
+      let iconManuallyEdited = false;
+          category: "Warung",
+          owner: "H. Ujang",
+          desc: "Beras, minyak, gula, telur, gas LPG 3kg, dan galon isi ulang. Siap antar sekitar RT.",
+          wa: "6281234567892",
+          hours: "06.00 – 21.00 WIB",
+        },
+        {
+          id: 4,
+          icon: "🔧",
+          name: "Bengkel Motor & Tambal Ban",
+          category: "Jasa",
+          owner: "Mang Dedi",
+          desc: "Ganti oli, servis ringan, tambal ban tubeless, dan sedia aki/kampas rem.",
+          wa: "6281234567893",
+          hours: "08.00 – 17.00 WIB",
+        },
+        {
+          id: 5,
+          icon: "🧺",
+          name: "Laundry Kiloan Wangi",
+          category: "Jasa",
+          owner: "Ibu Rina",
+          desc: "Cuci lipat & setrika rapi. Bisa antar jemput khusus warga Kawakilan II.",
+          wa: "6281234567894",
+          hours: "07.00 – 19.00 WIB",
+        },
+        {
+          id: 6,
+          icon: "🍗",
+          name: "Ayam Goreng & Nasi Uduk",
+          category: "Kuliner",
+          owner: "Ibu Yanti",
+          desc: "Nasi uduk pagi, ayam goreng serundeng, dan terima pesanan nasi box pengajian.",
+          wa: "6281234567895",
+          hours: "06.00 – 13.00 WIB",
+        },
+        {
+          id: 7,
+          icon: "👕",
+          name: "Konveksi & Sablon Pemuda",
+          category: "Lainnya",
+          owner: "Rizky",
+          desc: "Bikin kaos komunitas, jersey badminton, dan sablon satuan atau lusinan.",
+          wa: "6281234567896",
+          hours: "09.00 – 20.00 WIB",
+        },
+        {
+          id: 8,
+          icon: "📱",
+          name: "Konter Pulsa & Token Listrik",
+          category: "Warung",
+          owner: "Fajar",
+          desc: "Isi pulsa semua operator, paket data, token PLN, dan top up e-wallet.",
+          wa: "6281234567897",
+          hours: "07.00 – 22.00 WIB",
+        },
+      ];
+
+      let items = [];
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function normalizeWa(num) {
+        const digits = String(num || "").replace(/\D/g, "");
+        if (digits.startsWith("0")) return "62" + digits.slice(1);
+        if (digits.startsWith("8")) return "62" + digits;
+        return digits;
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              items = parsed;
+              return;
+            }
+          }
+        } catch (e) {}
+        items = DEFAULT_ITEMS.slice();
+      }
+
+      function saveItems() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+      }
+
+      function updateAdminUI() {
+        document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", !isAdmin));
+        const btn = document.getElementById("loginToggleBtn");
+        btn.textContent = isAdmin ? "🔓 Pengurus Aktif" : "🔐 Pengurus";
+        render();
+      }
+
+      function getFilteredItems() {
+        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        return items.filter((item) => {
+          if (activeCategory !== "Semua" && String(item.category || "").toLowerCase() !== activeCategory.toLowerCase()) return false;
+          if (!q) return true;
+          return (
+            String(item.name || "").toLowerCase().includes(q) ||
+            String(item.desc || "").toLowerCase().includes(q) ||
+            String(item.owner || "").toLowerCase().includes(q) ||
+            String(item.category || "").toLowerCase().includes(q)
+          );
+        });
+      }
+
+      function renderCategoryFilters() {
+        const wrap = document.getElementById("categoryFilterWrap");
+        const datalist = document.getElementById("categoryOptions");
+        const baseCats = ["Kuliner", "Warung", "Jasa", "Lainnya"];
+        const itemCats = items.map((x) => String(x.category || "").trim()).filter(Boolean);
+        const allCats = ["Semua"];
+        const seen = new Set(["semua"]);
+
+        [...baseCats, ...itemCats].forEach((c) => {
+          const low = c.toLowerCase();
+          if (!seen.has(low)) {
+            seen.add(low);
+            allCats.push(c);
+          }
+        });
+
+        if (datalist) {
+          datalist.innerHTML = allCats
+            .filter((c) => c !== "Semua")
+            .map((c) => `<option value="${c.replace(/"/g, "&quot;")}"></option>`)
+            .join("");
+        }
+
+        if (!wrap) return;
+        wrap.innerHTML = allCats.map((cat) => {
+          const active = cat.toLowerCase() === activeCategory.toLowerCase();
+          const icon = cat === "Semua" ? "" : `${getIconByCategory(cat)} `;
+          return `<button type="button" data-cat="${cat.replace(/"/g, "&quot;")}" class="cat-btn px-3.5 py-1.5 rounded-full text-xs ${active ? "font-extrabold gold-gradient text-teal-950" : "font-bold bg-white/10 text-slate-200 border border-white/10"} shrink-0">${icon}${cat}</button>`;
+        }).join("");
+
+        wrap.querySelectorAll(".cat-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCategory = btn.getAttribute("data-cat") || "Semua";
+            visibleCount = PAGE_SIZE;
+            renderCategoryFilters();
+            render();
+          });
+        });
+      }
+
+      function render() {
+        renderCategoryFilters();
+        const filtered = getFilteredItems();
+        const shown = filtered.slice(0, visibleCount);
+        const grid = document.getElementById("umkmGrid");
+        const empty = document.getElementById("emptyState");
+        const loadMoreWrap = document.getElementById("loadMoreWrap");
+
+        document.getElementById("countLabel").textContent = `${filtered.length} usaha`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = "";
+          empty.classList.remove("hidden");
+          loadMoreWrap.classList.add("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        grid.innerHTML = shown.map((item) => {
+          const waNum = normalizeWa(item.wa);
+          const waText = encodeURIComponent(`Assalamu'alaikum, saya mau tanya/pesan dari *${item.name}* (lihat di Direktori UMKM PERMAKA Kawakilan II).`);
+          const catLower = String(item.category || "").toLowerCase();
+          const catBadge =
+            catLower === "kuliner" ? "bg-amber-500/20 text-amber-200 border-amber-400/30" :
+            catLower === "warung" ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/30" :
+            catLower === "jasa" ? "bg-sky-500/20 text-sky-200 border-sky-400/30" :
+            "bg-purple-500/20 text-purple-200 border-purple-400/30";
+          const displayIcon = item.icon || getIconByCategory(item.category);
+
+          return `
+            <article class="glass-dark rounded-2xl p-4 flex flex-col justify-between gap-3 border border-white/10 hover:border-amber-300/35 transition relative">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-2xl shrink-0">
+                    ${displayIcon}
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${catBadge}">
+                    ${item.category}
+                  </span>
+                </div>
+                <div>
+                  <h3 class="text-sm font-extrabold text-white leading-snug">${item.name}</h3>
+                  <p class="text-[11px] text-amber-200/85 font-semibold">👤 ${item.owner || "-"}${item.hours ? ` • ⏰ ${item.hours}` : ""}</p>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${item.desc || ""}</p>
+              </div>
+
+              <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+                <a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold text-center transition">
+                  💬 Pesan via WA
+                </a>
+                ${isAdmin ? `
+                  <button type="button" data-edit-id="${item.id}" class="w-9 h-9 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/30 text-xs font-bold" title="Edit">✏️</button>
+                  <button type="button" data-del-id="${item.id}" class="w-9 h-9 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 text-xs font-bold" title="Hapus">🗑️</button>
+                ` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        loadMoreWrap.classList.toggle("hidden", filtered.length <= visibleCount);
+
+        if (isAdmin) {
+          grid.querySelectorAll("[data-edit-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = Number(btn.getAttribute("data-edit-id"));
+              const item = items.find((x) => x.id === id);
+              if (item) openUmkmModal(item);
+            });
+          });
+          grid.querySelectorAll("[data-del-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = Number(btn.getAttribute("data-del-id"));
+              items = items.filter((x) => x.id !== id);
+              saveItems();
+              render();
+              showToast("UMKM dihapus");
+            });
+          });
+        }
+      }
+
+      document.getElementById("searchInput").addEventListener("input", () => {
+        visibleCount = PAGE_SIZE;
+        render();
+      });
+
+      document.getElementById("inCategory").addEventListener("input", (e) => {
+        if (iconManuallyEdited) return;
+        document.getElementById("inIcon").value = getIconByCategory(e.target.value);
+      });
+
+      document.getElementById("inIcon").addEventListener("input", () => {
+        iconManuallyEdited = true;
+      });
+
+      document.getElementById("loadMoreBtn").addEventListener("click", () => {
+        visibleCount += PAGE_SIZE;
+        render();
+      });
+
+      document.getElementById("registerWaBtn").addEventListener("click", () => {
+        const text =
+          `Assalamu'alaikum pengurus PERMAKA,\n` +
+          `Saya mau mendaftarkan usaha warga ke *Direktori UMKM Kawakilan II*:\n\n` +
+          `• Nama Usaha:\n` +
+          `• Pemilik:\n` +
+          `• Kategori (Kuliner/Warung/Jasa/Lainnya):\n` +
+          `• Deskripsi/Produk:\n` +
+          `• Jam Buka:\n` +
+          `• No. WA:\n\n` +
+          `Terima kasih 🙏`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      });
+
+      const loginModal = document.getElementById("loginModal");
+      const adminPwdInput = document.getElementById("adminPwdInput");
+      const loginErr = document.getElementById("loginErr");
+
+      document.getElementById("loginToggleBtn").addEventListener("click", () => {
+        if (isAdmin) {
+          isAdmin = false;
+          updateAdminUI();
+          showToast("Keluar dari Mode Pengurus");
+        } else {
+          loginErr.classList.add("hidden");
+          adminPwdInput.value = "";
+          loginModal.classList.remove("hidden");
+          setTimeout(() => adminPwdInput.focus(), 60);
+        }
+      });
+      document.getElementById("closeLoginBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
+      document.getElementById("cancelLoginBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (adminPwdInput.value.trim() === ADMIN_PASSWORD) {
+          isAdmin = true;
+          loginModal.classList.add("hidden");
+          updateAdminUI();
+          showToast("Berhasil masuk sebagai Pengurus ✅");
+        } else {
+          loginErr.classList.remove("hidden");
+        }
+      });
+
+      const umkmModal = document.getElementById("umkmModal");
+      function openUmkmModal(item) {
+        iconManuallyEdited = !!item;
+        document.getElementById("umkmModalTitle").textContent = item ? "Edit UMKM" : "Tambah UMKM Baru";
+        document.getElementById("inId").value = item ? String(item.id) : "";
+        document.getElementById("inCategory").value = item ? item.category : "Kuliner";
+        document.getElementById("inIcon").value = item ? (item.icon || getIconByCategory(item.category)) : getIconByCategory("Kuliner");
+        document.getElementById("inName").value = item ? item.name : "";
+        document.getElementById("inOwner").value = item ? item.owner : "";
+        document.getElementById("inDesc").value = item ? item.desc : "";
+        document.getElementById("inWa").value = item ? item.wa : "";
+        document.getElementById("inHours").value = item ? (item.hours || "") : "";
+        umkmModal.classList.remove("hidden");
+      }
+
+      document.getElementById("addUmkmBtn").addEventListener("click", () => openUmkmModal(null));
+      document.getElementById("closeUmkmModalBtn").addEventListener("click", () => umkmModal.classList.add("hidden"));
+      document.getElementById("cancelUmkmModalBtn").addEventListener("click", () => umkmModal.classList.add("hidden"));
+      document.getElementById("umkmForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idVal = document.getElementById("inId").value;
+        const catVal = document.getElementById("inCategory").value.trim() || "Lainnya";
+        const iconVal = document.getElementById("inIcon").value.trim() || getIconByCategory(catVal);
+        const payload = {
+          id: idVal ? Number(idVal) : Date.now(),
+          icon: iconVal,
+          name: document.getElementById("inName").value.trim(),
+          category: catVal,
+          owner: document.getElementById("inOwner").value.trim(),
+          desc: document.getElementById("inDesc").value.trim(),
+          wa: document.getElementById("inWa").value.trim(),
+          hours: document.getElementById("inHours").value.trim(),
+        };
+
+        if (idVal) {
+          const idx = items.findIndex((x) => x.id === Number(idVal));
+          if (idx >= 0) items[idx] = payload;
+          showToast("Data UMKM diperbarui ✅");
+        } else {
+          items.unshift(payload);
+          showToast("UMKM baru ditambahkan ✅");
+        }
+        saveItems();
+        umkmModal.classList.add("hidden");
+        render();
+      });
+
+      loadItems();
+      render();
+    })();
+  </script>
+</body>
+</html>
