@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal PERMAKA Bogor — Masjid Jami'ul Ihsan</title>
+  <title>PERMAKA Bogor — Masjid Jami'ul Ihsan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -120,7 +120,7 @@
           </div>
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300/90">Assalamu'alaikum</p>
-            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">Portal PERMAKA Bogor</h1>
+            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">PERMAKA Bogor</h1>
           </div>
         </div>
 
@@ -169,12 +169,8 @@
             ✏️ Edit Agenda
           </button>
         </div>
-        <!-- PREVIEW PAMFLET AGENDA (OTOMATIS TANPA TERPOTONG) -->
-        <div id="agendaPamphletWrap" class="hidden mt-3 pt-3 border-t border-teal-950/15">
-          <a id="agendaPamphletLink" href="#" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-teal-950/15 shadow-md bg-teal-950/10 p-1">
-            <img id="agendaPamphletImg" src="" alt="Pamflet Agenda PERMAKA" class="w-full h-auto max-h-[560px] object-contain mx-auto rounded-lg" onerror="document.getElementById('agendaPamphletWrap').classList.add('hidden')" />
-          </a>
-        </div>
+        <!-- PREVIEW PAMFLET DI ATAS DISEMBUNYIKAN AGAR TAMPILAN HERO TETAP RINGKAS -->
+        <div id="agendaPamphletWrap" class="hidden"></div>
       </div>
     </header>
 
@@ -382,7 +378,7 @@
 
     <footer class="text-center pt-2">
       <p class="text-[11px] text-slate-500">
-        © 2026 <strong class="text-slate-300">Portal PERMAKA Bogor</strong> • Pemuda Remaja Kawakilan II — Masjid Jami'ul Ihsan
+        © 2026 <strong class="text-slate-300">PERMAKA Bogor</strong> • Pemuda Remaja Kawakilan II — Masjid Jami'ul Ihsan
       </p>
     </footer>
   </div>
@@ -1402,13 +1398,25 @@
         return upcoming.length > 0 ? upcoming[0] : null;
       }
 
+      // Cari foto pamflet otomatis dari event, agenda utama, atau Galeri Kegiatan
+      function findPamphletUrlForEvent(ev) {
+        if (ev && ev.pamphletUrl) return String(ev.pamphletUrl).trim();
+        if (agendaData && agendaData.pamphletUrl) return String(agendaData.pamphletUrl).trim();
+        const titleLower = String((ev && ev.title) || "").trim().toLowerCase();
+        if (titleLower && Array.isArray(galeriItems)) {
+          const match = galeriItems.find(
+            (g) => g.coverUrl && String(g.title || "").trim().toLowerCase() === titleLower
+          );
+          if (match && match.coverUrl) return String(match.coverUrl).trim();
+        }
+        return "";
+      }
+
       function renderAgenda() {
         const tEl = document.getElementById("agendaTitleText");
         const sEl = document.getElementById("agendaSubText");
         const cEl = document.getElementById("agendaCountdownBadge");
         const pWrap = document.getElementById("agendaPamphletWrap");
-        const pLink = document.getElementById("agendaPamphletLink");
-        const pImg = document.getElementById("agendaPamphletImg");
         const waBtn = document.getElementById("shareAgendaWaBtn");
         const iconBox = document.getElementById("agendaIconBox");
 
@@ -1448,17 +1456,8 @@
         }
         if (iconBox) iconBox.textContent = "🎉";
         if (waBtn) waBtn.classList.remove("hidden");
-
-        if (pWrap && pLink && pImg) {
-          const imgUrl = normalizeDriveImageUrl(nearest.pamphletUrl);
-          if (imgUrl) {
-            pLink.href = nearest.pamphletUrl;
-            pImg.src = imgUrl;
-            pWrap.classList.remove("hidden");
-          } else {
-            pWrap.classList.add("hidden");
-          }
-        }
+        // Foto pamflet sengaja tidak ditampilkan di kartu atas agar tetap ringkas
+        if (pWrap) pWrap.classList.add("hidden");
       }
       async function pushAgendaToCloud() {
         try {
@@ -1497,12 +1496,13 @@
       document.getElementById("shareAgendaWaBtn")?.addEventListener("click", () => {
         const nearest = getNearestUpcomingEvent();
         if (!nearest) return;
+        const pamphletUrl = findPamphletUrlForEvent(nearest);
         shareEventToWA(
           nearest.title || "Agenda PERMAKA",
           nearest.date,
           nearest.place,
           nearest.time,
-          nearest.pamphletUrl
+          pamphletUrl
         );
       });
 
