@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Utama PERMAKA — Masjid Jami'ul Ihsan</title>
+  <title>Portal PERMAKA Bogor — Masjid Jami'ul Ihsan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -120,7 +120,7 @@
           </div>
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300/90">Assalamu'alaikum</p>
-            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">Portal PERMAKA</h1>
+            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">Portal PERMAKA Bogor</h1>
           </div>
         </div>
 
@@ -242,6 +242,72 @@
       </div>
     </section>
 
+    <!-- KALENDER KEGIATAN & PENGAJIAN -->
+    <section id="kalenderSection" class="space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-4 rounded-full gold-gradient"></span>
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200/95">Kalender Masehi &amp; Kegiatan</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="calPrevBtn" type="button" class="px-2.5 py-1 rounded-xl glass-dark text-xs font-extrabold text-amber-200 hover:bg-white/10" title="Bulan sebelumnya">‹</button>
+          <select id="calMonthSelect" class="input-dark rounded-xl px-2.5 py-1 text-xs font-bold bg-[#0b1f1f] text-amber-200">
+            <option value="0">Januari</option>
+            <option value="1">Februari</option>
+            <option value="2">Maret</option>
+            <option value="3">April</option>
+            <option value="4">Mei</option>
+            <option value="5">Juni</option>
+            <option value="6">Juli</option>
+            <option value="7">Agustus</option>
+            <option value="8">September</option>
+            <option value="9">Oktober</option>
+            <option value="10">November</option>
+            <option value="11">Desember</option>
+          </select>
+          <select id="calYearSelect" class="input-dark rounded-xl px-2.5 py-1 text-xs font-bold bg-[#0b1f1f] text-amber-200"></select>
+          <button id="calNextBtn" type="button" class="px-2.5 py-1 rounded-xl glass-dark text-xs font-extrabold text-amber-200 hover:bg-white/10" title="Bulan berikutnya">›</button>
+          <button id="calTodayBtn" type="button" class="px-2.5 py-1 rounded-xl bg-amber-300/20 border border-amber-300/40 text-[11px] font-extrabold text-amber-200 hover:bg-amber-300/30">Hari Ini</button>
+        </div>
+      </div>
+
+      <div class="glass-dark rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+          <span id="calMonthLabel" class="font-extrabold text-amber-200">Desember 2026</span>
+          <span id="calHijriMonthHint" class="text-emerald-300 font-semibold"></span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <div class="border-t border-white/10 pt-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="calSelectedLabel" class="text-xs font-extrabold text-amber-200">Jadwal Tanggal Terpilih</h3>
+              <p id="calSelectedHijri" class="text-[11px] text-emerald-300/90"></p>
+            </div>
+            <span id="calEventCount" class="text-[11px] text-slate-400">0 jadwal</span>
+          </div>
+          <div id="calEventList" class="space-y-2"></div>
+        </div>
+
+        <!-- FORM TAMBAH JADWAL (KHUSUS PENGURUS) -->
+        <form id="adminKalenderForm" class="hidden border-t border-white/10 pt-4 space-y-3">
+          <p class="text-xs font-extrabold text-amber-200">🗓️ Tambah Jadwal Kegiatan (Khusus Pengurus)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="calDateInput" type="date" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm" required />
+            <input id="calTitleInput" type="text" placeholder="Cth: Pengajian Rutin / Tahlil" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm" required />
+            <input id="calPlaceInput" type="text" placeholder="Lokasi / Imam (opsional)" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">+ Simpan Jadwal</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- KOTAK MASUKAN, SARAN & SOLUSI -->
     <section id="saranSection" class="space-y-3.5">
       <div class="glass-dark rounded-3xl p-5 sm:p-6 space-y-4">
@@ -296,7 +362,7 @@
 
     <footer class="text-center pt-2">
       <p class="text-[11px] text-slate-500">
-        © 2026 <strong class="text-slate-300">PERMAKA</strong> • Pemuda Remaja Kawakilan II — Masjid Jami'ul Ihsan
+        © 2026 <strong class="text-slate-300">Portal PERMAKA Bogor</strong> • Pemuda Remaja Kawakilan II — Masjid Jami'ul Ihsan
       </p>
     </footer>
   </div>
@@ -406,7 +472,7 @@
           desc: "Kas Pengajian",
           icon: "💰",
           bgClass: "bg-amber-400/15 border-amber-300/25",
-          url: "https://sopianatstasuri-arch.github.io/keuangan-pengajian-permaka/",
+          url: "https://portal-permaka-bogor.github.io/keuangan-pengajian-permaka/",
         },
         {
           id: "naskah",
@@ -414,7 +480,7 @@
           desc: "Naskah MC, Tahlil",
           icon: "🎙️",
           bgClass: "bg-emerald-400/15 border-emerald-300/25",
-          url: "https://sopianatstasuri-arch.github.io/naskah-pengajian/",
+          url: "https://portal-permaka-bogor.github.io/naskah-pengajian/",
         },
         {
           id: "pb",
@@ -422,7 +488,7 @@
           desc: "PB PERMAKA",
           icon: "🏸",
           bgClass: "bg-sky-400/15 border-sky-300/25",
-          url: "https://sopianatstasuri-arch.github.io/pembukuan-kok-PB-permaka/",
+          url: "https://portal-permaka-bogor.github.io/pembukuan-kok-PB-permaka/",
         },
         {
           id: "saran",
@@ -512,52 +578,188 @@
           grid.appendChild(a);
         });
       }
+      function populateCalYearSelect(targetYear) {
+        const yearSel = document.getElementById("calYearSelect");
+        if (!yearSel) return;
+        const baseYear = new Date().getFullYear();
+        const startYear = Math.min(2025, baseYear - 1, targetYear);
+        const endYear = Math.max(2035, baseYear + 9, targetYear + 2);
+        yearSel.innerHTML = "";
+        for (let y = startYear; y <= endYear; y++) {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.textContent = String(y);
+          yearSel.appendChild(opt);
+        }
+        yearSel.value = String(targetYear);
+      }
 
-      // ================= AUTH / LOGIN PENGURUS =================
-      const toggleEditModeBtn = document.getElementById("toggleEditModeBtn");
-      const bottomPengurusBtn = document.getElementById("bottomPengurusBtn");
+      function renderKalender() {
+        const labelEl = document.getElementById("calMonthLabel");
+        const hijriHintEl = document.getElementById("calHijriMonthHint");
+        const monthSel = document.getElementById("calMonthSelect");
+        const yearSel = document.getElementById("calYearSelect");
+        const gridEl = document.getElementById("calGrid");
+        const selLabelEl = document.getElementById("calSelectedLabel");
+        const selHijriEl = document.getElementById("calSelectedHijri");
+        const countEl = document.getElementById("calEventCount");
+        const listEl = document.getElementById("calEventList");
+        if (!gridEl || !labelEl) return;
+
+        const year = calViewDate.getFullYear();
+        const month = calViewDate.getMonth();
+        populateCalYearSelect(year);
+        if (monthSel) monthSel.value = String(month);
+        if (yearSel) yearSel.value = String(year);
+
+        const monthName = new Date(year, month, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+        labelEl.textContent = monthName;
+        if (hijriHintEl) {
+          const hStart = getHijriDateLabel(new Date(year, month, 1));
+          const hEnd = getHijriDateLabel(new Date(year, month + 1, 0));
+          hijriHintEl.textContent = hStart && hEnd ? `Hijriah: ${hStart} – ${hEnd}` : "";
+        }
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayISO = getTodayKey();
+
+        const eventDates = new Set(calEvents.map((ev) => ev.date));
+        gridEl.innerHTML = "";
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement("div");
+          empty.className = "h-10 rounded-xl bg-white/[0.02]";
+          gridEl.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const hasEvent = eventDates.has(iso);
+          const isSelected = iso === calSelectedISO;
+          const isToday = iso === todayISO;
+          const isSunday = new Date(year, month, day).getDay() === 0;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = [
+            "h-10 rounded-xl text-xs font-bold flex flex-col items-center justify-center relative transition",
+            isSelected ? "gold-gradient text-teal-950 shadow" : isSunday ? "bg-rose-500/10 text-rose-200 hover:bg-rose-500/20" : "bg-white/5 text-slate-200 hover:bg-white/10",
+            isToday && !isSelected ? "ring-1 ring-amber-300" : "",
+          ].join(" ");
+          btn.innerHTML = `<span>${day}</span>${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? "bg-teal-950" : "bg-emerald-400"} mt-0.5"></span>` : ""}`;
+          btn.addEventListener("click", () => {
+            calSelectedISO = iso;
+            const dateInp = document.getElementById("calDateInput");
+            if (dateInp) dateInp.value = iso;
+            renderKalender();
+          });
+          gridEl.appendChild(btn);
+        }
+
+        const dayEvents = calEvents.filter((ev) => ev.date === calSelectedISO);
+        const [sy, sm, sd] = calSelectedISO.split("-").map(Number);
+        const selObj = (sy && sm && sd) ? new Date(sy, sm - 1, sd) : new Date();
+        const selFormatted = selObj.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        if (selLabelEl) selLabelEl.textContent = selFormatted;
+        if (selHijriEl) {
+          const hSel = getHijriDateLabel(selObj);
+          selHijriEl.textContent = hSel ? `Tanggal Hijriah: ${hSel}` : "";
+        }
+        if (countEl) countEl.textContent = `${dayEvents.length} jadwal`;
+
+        if (listEl) {
+          if (dayEvents.length === 0) {
+            listEl.innerHTML = `<p class="text-xs text-slate-400 py-2">Tidak ada jadwal kegiatan pada tanggal ini (kalender tetap aktif untuk semua tahun).</p>`;
+          } else {
+            listEl.innerHTML = dayEvents.map((ev) => `
+              <div class="flex items-center justify-between gap-2 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5 text-xs">
+                <div>
+                  <p class="font-extrabold text-white">${ev.title}</p>
+                  <p class="text-[11px] text-slate-400">${ev.place || "Masjid Jami'ul Ihsan"}</p>
+                </div>
+                ${isAdmin ? `<button type="button" data-del-cal="${ev.id}" class="px-2.5 py-1 rounded-lg bg-rose-600/85 text-white text-[11px] font-bold">Hapus</button>` : ""}
+              </div>
+            `).join("");
+
+            listEl.querySelectorAll("[data-del-cal]").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                const id = String(btn.getAttribute("data-del-cal"));
+                calEvents = calEvents.filter((ev) => String(ev.id) !== id);
+                saveKalenderLocal();
+                renderKalender();
+                await pushKalenderToCloud();
+                showToast("Jadwal dihapus");
+              });
+            });
+          }
+        }
+      }
+
+      document.getElementById("calPrevBtn")?.addEventListener("click", () => {
+        calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() - 1, 1);
+        renderKalender();
+      });
+      document.getElementById("calNextBtn")?.addEventListener("click", () => {
+        calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 1);
+        renderKalender();
+      });
+      document.getElementById("calMonthSelect")?.addEventListener("change", (e) => {
+        const m = Number(e.target.value) || 0;
+        calViewDate = new Date(calViewDate.getFullYear(), m, 1);
+        renderKalender();
+      });
+      document.getElementById("calYearSelect")?.addEventListener("change", (e) => {
+        const y = Number(e.target.value) || new Date().getFullYear();
+        calViewDate = new Date(y, calViewDate.getMonth(), 1);
+        renderKalender();
+      });
+      document.getElementById("calTodayBtn")?.addEventListener("click", () => {
+        const now = new Date();
+        calViewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        calSelectedISO = getTodayKey();
+        const dateInp = document.getElementById("calDateInput");
+        if (dateInp) dateInp.value = calSelectedISO;
+        renderKalender();
+      });
+      document.getElementById("calNextBtn")?.addEventListener("click", () => {
+        calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 1);
+        renderKalender();
+      });
+      document.getElementById("adminKalenderForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!isAdmin) {
+          showToast("Khusus pengurus");
+          return;
+        }
+        const dateVal = document.getElementById("calDateInput").value;
+        const titleVal = document.getElementById("calTitleInput").value.trim();
+        const placeVal = document.getElementById("calPlaceInput").value.trim();
+        if (!dateVal || !titleVal) return;
+
+        calEvents.push({ id: Date.now(), date: dateVal, title: titleVal, place: placeVal || "Masjid Jami'ul Ihsan" });
+        calSelectedISO = dateVal;
+        saveKalenderLocal();
+        renderKalender();
+        await pushKalenderToCloud();
+        e.target.reset();
+        document.getElementById("calDateInput").value = dateVal;
+        showToast("Jadwal kalender disimpan ✅");
+      });
+
+      // ================= LOGIN PENGURUS =================
       const loginModal = document.getElementById("loginModal");
       const inAdminPwd = document.getElementById("inAdminPwd");
       const loginErrorText = document.getElementById("loginErrorText");
 
-      function updateEditButtonUI() {
-        toggleEditModeBtn.textContent = editMode ? "✓ Selesai" : "🔐 Pengurus";
-        document.getElementById("adminSaranWrap").classList.toggle("hidden", !isAdmin);
-        document.getElementById("adminGaleriWrap").classList.toggle("hidden", !isAdmin);
-        const editAgendaBtn = document.getElementById("editAgendaBtn");
-        if (editAgendaBtn) editAgendaBtn.classList.toggle("hidden", !isAdmin);
-      }
-
-      function handleAuthToggle() {
-        if (isAdmin) {
-          isAdmin = false;
-          editMode = false;
-          updateEditButtonUI();
-          renderGaleri();
-          showToast("Keluar dari mode Pengurus");
-        } else {
-          inAdminPwd.value = "";
-          loginErrorText.classList.add("hidden");
-          loginModal.classList.remove("hidden");
-          setTimeout(() => inAdminPwd.focus(), 80);
-        }
-      }
-
-      toggleEditModeBtn.addEventListener("click", handleAuthToggle);
-      if (bottomPengurusBtn) bottomPengurusBtn.addEventListener("click", handleAuthToggle);
-      document.getElementById("closeLoginModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
-      document.getElementById("cancelLoginModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
-
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const pwd = inAdminPwd.value.trim();
-        if (!pwd) return;
         const btn = e.target.querySelector('button[type="submit"]');
         const oldText = btn.textContent;
         btn.disabled = true;
-        btn.textContent = "Mengecek...";
+        btn.textContent = "Memeriksa...";
         loginErrorText.classList.add("hidden");
-
         try {
           const res = await fetch(AUTH_API_URL, {
             method: "POST",
@@ -969,6 +1171,11 @@
               saveSaranLocal();
               renderSaranList();
             }
+            if (Array.isArray(json.data.portal_kalender)) {
+              calEvents = json.data.portal_kalender;
+              saveKalenderLocal();
+              renderKalender();
+            }
           }
         } catch (e) {}
       }
@@ -1003,12 +1210,16 @@
       load();
       loadAgendaLocal();
       loadGaleriLocal();
+      loadKalenderLocal();
       loadSaranLocal();
       updateEditButtonUI();
       render();
       renderAgenda();
       renderGaleri();
+      renderKalender();
       renderSaranList();
+      const calDateInp = document.getElementById("calDateInput");
+      if (calDateInp) calDateInp.value = calSelectedISO;
       pullAgendaFromCloud();
       pullGaleriFromCloud();
     })();
