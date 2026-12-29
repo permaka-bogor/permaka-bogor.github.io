@@ -578,6 +578,57 @@
           grid.appendChild(a);
         });
       }
+
+      const KALENDER_KEY = "portal_permaka_kalender_v1";
+      let calViewDate = new Date();
+      let calSelectedISO = getTodayKey();
+      let calEvents = [];
+
+      function loadKalenderLocal() {
+        try {
+          const raw = localStorage.getItem(KALENDER_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) calEvents = parsed;
+          }
+        } catch (e) {}
+      }
+
+      function saveKalenderLocal() {
+        try {
+          localStorage.setItem(KALENDER_KEY, JSON.stringify(calEvents));
+        } catch (e) {}
+      }
+
+      async function pushKalenderToCloud() {
+        try {
+          await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              password: adminPasswordCache,
+              portal_kalender: calEvents,
+            }),
+          });
+        } catch (e) {}
+      }
+
+      function updateEditButtonUI() {
+        const toggleBtn = document.getElementById("toggleEditModeBtn");
+        const bottomBtn = document.getElementById("bottomPengurusBtn");
+        const editAgendaBtn = document.getElementById("editAgendaBtn");
+        const adminGaleriWrap = document.getElementById("adminGaleriWrap");
+        const adminKalenderForm = document.getElementById("adminKalenderForm");
+        const adminSaranWrap = document.getElementById("adminSaranWrap");
+
+        if (toggleBtn) toggleBtn.textContent = isAdmin ? "🔓 Pengurus Aktif" : "🔐 Pengurus";
+        if (bottomBtn) bottomBtn.querySelector("span:last-child").textContent = isAdmin ? "Aktif" : "Pengurus";
+        if (editAgendaBtn) editAgendaBtn.classList.toggle("hidden", !isAdmin);
+        if (adminGaleriWrap) adminGaleriWrap.classList.toggle("hidden", !isAdmin);
+        if (adminKalenderForm) adminKalenderForm.classList.toggle("hidden", !isAdmin);
+        if (adminSaranWrap) adminSaranWrap.classList.toggle("hidden", !isAdmin);
+      }
+
       function populateCalYearSelect(targetYear) {
         const yearSel = document.getElementById("calYearSelect");
         if (!yearSel) return;
