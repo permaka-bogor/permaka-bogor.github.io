@@ -472,7 +472,7 @@
           desc: "Kas Pengajian",
           icon: "💰",
           bgClass: "bg-amber-400/15 border-amber-300/25",
-          url: "https://portal-permaka-bogor.github.io/keuangan-pengajian-permaka/",
+          url: "https://permaka-bogor.github.io/keuangan-pengajian/",
         },
         {
           id: "naskah",
@@ -480,7 +480,7 @@
           desc: "Naskah MC, Tahlil",
           icon: "🎙️",
           bgClass: "bg-emerald-400/15 border-emerald-300/25",
-          url: "https://portal-permaka-bogor.github.io/naskah-pengajian/",
+          url: "https://permaka-bogor.github.io/naskah-pengajian/",
         },
         {
           id: "pb",
@@ -488,7 +488,7 @@
           desc: "PB PERMAKA",
           icon: "🏸",
           bgClass: "bg-sky-400/15 border-sky-300/25",
-          url: "https://portal-permaka-bogor.github.io/pembukuan-kok-PB-permaka/",
+          url: "https://permaka-bogor.github.io/keuangan-badminton/",
         },
         {
           id: "saran",
@@ -771,10 +771,6 @@
         calSelectedISO = getTodayKey();
         const dateInp = document.getElementById("calDateInput");
         if (dateInp) dateInp.value = calSelectedISO;
-        renderKalender();
-      });
-      document.getElementById("calNextBtn")?.addEventListener("click", () => {
-        calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 1);
         renderKalender();
       });
       document.getElementById("adminKalenderForm")?.addEventListener("submit", async (e) => {
