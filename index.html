@@ -697,9 +697,8 @@
           `📌 *${title}*\n` +
           `📅 *Hari/Tanggal:* ${masehi}${hijri ? ` (${hijri})` : ""}\n` +
           (timeStr ? `⏰ *Waktu:* ${timeStr}\n` : "") +
-          `📍 *Tempat:* ${place || "Masjid Jami'ul Ihsan"}\n` +
-          (pamphletUrl ? `🖼️ *Lihat Pamflet Full:* ${pamphletUrl}\n` : "") +
-          `\nSemoga kita semua diberikan kesehatan dan kelapangan waktu untuk bersama-sama menghadirinya. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.\n\n` +
+          `📍 *Tempat:* ${place || "Masjid Jami'ul Ihsan"}\n\n` +
+          `Semoga kita semua diberikan kesehatan dan kelapangan waktu untuk bersama-sama menghadirinya. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.\n\n` +
           `Wassalamu'alaikum Wr. Wb. 🙏\n` +
           `🌐 Info lengkap: https://permaka-bogor.github.io/`;
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
@@ -1327,25 +1326,26 @@
 
       // ================= AGENDA TERDEKAT (BISA DIEDIT PENGURUS) =================
       function getHijriDateLabel(dateObj) {
+        const hijriMonths = [
+          "Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir",
+          "Jumadil Awal", "Jumadil Akhir", "Rajab", "Syaban",
+          "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"
+        ];
         try {
-          const fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+          const fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
             day: "numeric",
-            month: "long",
+            month: "numeric",
             year: "numeric",
           });
-          return fmt.format(dateObj).replace(/\s*(AH|H)$/i, "") + " H";
-        } catch (e) {
-          try {
-            const fmtFallback = new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            });
-            return fmtFallback.format(dateObj).replace(/\s*(AH|H)$/i, "") + " H";
-          } catch (err) {
-            return "";
+          const parts = fmt.formatToParts(dateObj);
+          const d = parts.find((p) => p.type === "day")?.value;
+          const m = Number(parts.find((p) => p.type === "month")?.value);
+          const y = parts.find((p) => p.type === "year")?.value;
+          if (d && m >= 1 && m <= 12 && y) {
+            return `${d} ${hijriMonths[m - 1]} ${y} H`;
           }
-        }
+        } catch (e) {}
+        return "";
       }
 
       function renderLiveHeaderDate() {
