@@ -803,6 +803,13 @@
           url: "ludo-permaka.html",
           bgClass: "bg-purple-500/15 border-purple-400/25",
         },
+        {
+          icon: "🛍️",
+          title: "UMKM Warga",
+          desc: "Etalase usaha & jasa Kawakilan II",
+          url: "umkm-permaka.html",
+          bgClass: "bg-teal-500/15 border-teal-400/25",
+        },
       ];
       let galeriItems = [];
       let saranList = [];
@@ -1000,6 +1007,15 @@
             bgClass: "bg-purple-500/15 border-purple-400/25",
           });
         }
+        if (!menus.some((m) => m.url === "umkm-permaka.html")) {
+          menus.push({
+            icon: "🛍️",
+            title: "UMKM Warga",
+            desc: "Etalase usaha & jasa Kawakilan II",
+            url: "umkm-permaka.html",
+            bgClass: "bg-teal-500/15 border-teal-400/25",
+          });
+        }
         saveMenusLocal();
       }
 
@@ -1015,6 +1031,7 @@
           { text: "UNIT USAHA", cls: "bg-sky-500/20 text-sky-300 border-sky-400/30" },
           { text: "ASPIRASI", cls: "bg-rose-500/20 text-rose-300 border-rose-400/30" },
           { text: "HIBURAN", cls: "bg-purple-500/20 text-purple-200 border-purple-400/30" },
+          { text: "EKONOMI", cls: "bg-teal-500/20 text-teal-200 border-teal-400/30" },
         ];
 
         grid.innerHTML = menus.map((m, idx) => {
