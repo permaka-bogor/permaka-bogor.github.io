@@ -146,6 +146,29 @@
         </div>
       </div>
 
+      <!-- HITUNG MUNDUR RAMADAN / HARI BESAR ISLAM -->
+      <div id="islamicCountdownWrap" class="hidden flex justify-center">
+        <div class="rounded-full px-4 py-1 bg-emerald-500/15 border border-emerald-400/25 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-200">
+          <span>🌙</span>
+          <span id="islamicCountdownText"></span>
+        </div>
+      </div>
+
+      <!-- JADWAL SHOLAT OTOMATIS (BOGOR / PAMIJAHAN) -->
+      <div id="prayerTimesWrap" class="glass-dark rounded-2xl p-3 border border-white/10">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/90">🕌 Jadwal Sholat • Bogor / Pamijahan</span>
+          <span id="prayerStatusText" class="text-[10px] text-slate-400">Memuat...</span>
+        </div>
+        <div id="prayerGrid" class="grid grid-cols-5 gap-1.5 text-center">
+          <div class="rounded-xl bg-white/5 py-1.5 px-1"><p class="text-[9px] text-slate-400 font-bold uppercase">Subuh</p><p id="ptFajr" class="text-xs font-extrabold text-white mt-0.5">--:--</p></div>
+          <div class="rounded-xl bg-white/5 py-1.5 px-1"><p class="text-[9px] text-slate-400 font-bold uppercase">Dzuhur</p><p id="ptDhuhr" class="text-xs font-extrabold text-white mt-0.5">--:--</p></div>
+          <div class="rounded-xl bg-white/5 py-1.5 px-1"><p class="text-[9px] text-slate-400 font-bold uppercase">Ashar</p><p id="ptAsr" class="text-xs font-extrabold text-white mt-0.5">--:--</p></div>
+          <div class="rounded-xl bg-white/5 py-1.5 px-1"><p class="text-[9px] text-slate-400 font-bold uppercase">Maghrib</p><p id="ptMaghrib" class="text-xs font-extrabold text-white mt-0.5">--:--</p></div>
+          <div class="rounded-xl bg-white/5 py-1.5 px-1"><p class="text-[9px] text-slate-400 font-bold uppercase">Isya</p><p id="ptIsha" class="text-xs font-extrabold text-white mt-0.5">--:--</p></div>
+        </div>
+      </div>
+
       <!-- KARTU AGENDA TERDEKAT (EMAS ELEGAN) -->
       <div class="relative gold-gradient rounded-2xl p-4 text-teal-950 shadow-xl hover:opacity-95 transition">
         <a id="agendaCardLink" href="#kalenderSection" class="flex items-center justify-between gap-3">
@@ -379,10 +402,14 @@
     <!-- MEDIA SOSIAL RESMI PERMAKA -->
     <section class="glass-dark rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="text-center sm:text-left">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-200">📱 Ikuti Media Sosial PERMAKA</h3>
-        <p class="text-[11px] text-slate-400 mt-0.5">Info kegiatan, dokumentasi, dan update terbaru.</p>
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-200">📱 Lokasi &amp; Media Sosial PERMAKA</h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">Masjid Jami'ul Ihsan, Pasarean, Kec. Pamijahan, Bogor.</p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-2">
+        <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x2e69d10d58f5b875:0x2a762213e15cec7d?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+          <span>📍</span>
+          <span>Google Maps Kawakilan II</span>
+        </a>
         <a href="https://instagram.com/permaka_bogor" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600/80 to-amber-500/80 hover:opacity-90 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition">
           <span>📸</span>
           <span>Instagram: @permaka_bogor</span>
@@ -1381,6 +1408,52 @@
         el.textContent = hijri ? `${masehi} • ${hijri}` : masehi;
       }
 
+      // ================= HITUNG MUNDUR HARI BESAR ISLAM =================
+      function renderIslamicCountdown() {
+        const wrap = document.getElementById("islamicCountdownWrap");
+        const txt = document.getElementById("islamicCountdownText");
+        if (!wrap || !txt) return;
+
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+
+        const milestones = [
+          { name: "Ramadan 1448 H", date: new Date(2027, 1, 8) },
+          { name: "Idul Fitri 1448 H", date: new Date(2027, 2, 10) },
+          { name: "Idul Adha 1448 H", date: new Date(2027, 4, 17) },
+          { name: "Tahun Baru Islam 1449 H", date: new Date(2027, 5, 6) },
+        ];
+
+        const next = milestones.find((m) => m.date >= now);
+        if (!next) return;
+        const diffDays = Math.round((next.date - now) / (1000 * 60 * 60 * 24));
+        txt.textContent = diffDays === 0
+          ? `Hari ini ${next.name}!`
+          : `Menuju ${next.name}: ${diffDays} hari lagi`;
+        wrap.classList.remove("hidden");
+      }
+
+      // ================= JADWAL SHOLAT OTOMATIS (ALADHAN API - BOGOR) =================
+      async function loadPrayerTimes() {
+        const statusEl = document.getElementById("prayerStatusText");
+        try {
+          const res = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Bogor&country=Indonesia&method=20");
+          const json = await res.json();
+          if (json && json.data && json.data.timings) {
+            const t = json.data.timings;
+            const clean = (v) => String(v || "--:--").split(" ")[0];
+            document.getElementById("ptFajr").textContent = clean(t.Fajr);
+            document.getElementById("ptDhuhr").textContent = clean(t.Dhuhr);
+            document.getElementById("ptAsr").textContent = clean(t.Asr);
+            document.getElementById("ptMaghrib").textContent = clean(t.Maghrib);
+            document.getElementById("ptIsha").textContent = clean(t.Isha);
+            if (statusEl) statusEl.textContent = "Hari ini (WIB)";
+          }
+        } catch (e) {
+          if (statusEl) statusEl.textContent = "Offline";
+        }
+      }
+
       function parseTargetDateISO() {
         if (agendaData.targetISO && /^\d{4}-\d{2}-\d{2}$/.test(agendaData.targetISO)) {
           return new Date(agendaData.targetISO + "T00:00:00");
@@ -1557,6 +1630,8 @@
 
       // Init
       renderLiveHeaderDate();
+      renderIslamicCountdown();
+      loadPrayerTimes();
       load();
       loadAgendaLocal();
       loadGaleriLocal();
