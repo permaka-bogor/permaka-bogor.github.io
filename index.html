@@ -779,7 +779,7 @@
           icon: "📄",
           title: "Naskah & Surat",
           desc: "Undangan & arsip kegiatan",
-          url: "#galeriSection",
+          url: "https://permaka-bogor.github.io/naskah-pengajian/",
           bgClass: "bg-amber-500/15 border-amber-400/25",
         },
         {
@@ -957,9 +957,12 @@
             if (Array.isArray(parsed) && parsed.length > 0) menus = parsed;
           }
         } catch (e) {}
-        // Pastikan link Keuangan Pengajian & PB PERMAKA selalu mengarah ke repo yang benar
+        // Pastikan link Keuangan Pengajian, Naskah & Surat, serta PB PERMAKA selalu mengarah ke repo yang benar
         if (menus[0] && (!menus[0].url || menus[0].url === "#" || menus[0].url.includes("#kalender"))) {
           menus[0].url = "https://permaka-bogor.github.io/keuangan-pengajian/";
+        }
+        if (menus[1] && (!menus[1].url || menus[1].url === "#" || menus[1].url.includes("#galeri"))) {
+          menus[1].url = "https://permaka-bogor.github.io/naskah-pengajian/";
         }
         if (menus[2] && (!menus[2].url || menus[2].url === "#" || menus[2].url.includes("pembukuan-kok-badminton"))) {
           menus[2].url = "https://permaka-bogor.github.io/keuangan-badminton/";
