@@ -111,6 +111,69 @@
     .marquee-track:hover {
       animation-play-state: paused;
     }
+
+    /* Animasi bintang berkelip tipis di header */
+    .hero-glow {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+    .hero-star {
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(253, 230, 138, 0.85);
+      box-shadow: 0 0 6px rgba(253, 230, 138, 0.65);
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.95; transform: scale(1.2); }
+    }
+
+    /* Mode Terang (Light Mode) */
+    body.light-mode {
+      background:
+        radial-gradient(circle at 85% 0%, rgba(212, 175, 106, 0.20), transparent 45%),
+        linear-gradient(180deg, #f4f7f5 0%, #e9f0ec 100%);
+      color: #0f172a;
+    }
+    body.light-mode .glass-dark {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    body.light-mode .hero-glow {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(212, 175, 106, 0.30), transparent 48%),
+        linear-gradient(160deg, #0d2b2b 0%, #134e4a 100%);
+    }
+    body.light-mode .text-white { color: #0f172a; }
+    body.light-mode .hero-glow .text-white { color: #ffffff; }
+    body.light-mode .text-slate-300,
+    body.light-mode .text-slate-400 { color: #475569; }
+    body.light-mode .hero-glow .text-slate-300,
+    body.light-mode .hero-glow .text-slate-400 { color: #cbd5e1; }
+    body.light-mode .text-amber-200\/90,
+    body.light-mode .text-amber-200\/95 { color: #0f4c3a; }
+    body.light-mode .hero-glow .text-amber-200\/90,
+    body.light-mode .hero-glow .text-amber-200\/95 { color: #fde68a; }
+    body.light-mode .bottom-nav {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    body.light-mode .bottom-nav .text-slate-300 { color: #475569; }
+    body.light-mode .input-dark {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+    body.light-mode .input-dark::placeholder { color: #64748b; }
   </style>
 </head>
 <body class="pb-28 md:pb-14">
@@ -119,7 +182,16 @@
 
     <!-- HERO HEADER -->
     <header class="hero-glow rounded-[30px] p-5 sm:p-7 border border-white/10 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between gap-3">
+      <div class="hero-stars" aria-hidden="true">
+        <span class="hero-star" style="width:3px;height:3px;top:12%;left:14%;animation-delay:0s"></span>
+        <span class="hero-star" style="width:2px;height:2px;top:24%;left:32%;animation-delay:0.8s"></span>
+        <span class="hero-star" style="width:3px;height:3px;top:10%;left:62%;animation-delay:1.5s"></span>
+        <span class="hero-star" style="width:2px;height:2px;top:22%;left:82%;animation-delay:0.4s"></span>
+        <span class="hero-star" style="width:2.5px;height:2.5px;top:40%;left:8%;animation-delay:2.1s"></span>
+        <span class="hero-star" style="width:2px;height:2px;top:36%;left:90%;animation-delay:1.2s"></span>
+        <span class="hero-star" style="width:2px;height:2px;top:16%;left:48%;animation-delay:2.6s"></span>
+      </div>
+      <div class="relative z-10 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <!-- Logo PERMAKA permanen (tidak bisa diubah oleh siapa pun) -->
           <div class="w-14 h-14 rounded-full p-0.5 gold-gradient shadow-xl shrink-0 overflow-hidden bg-white flex items-center justify-center ring-2 ring-amber-300/20">
@@ -137,25 +209,29 @@
           </div>
         </div>
 
-        <button id="toggleEditModeBtn" type="button" class="px-3.5 py-2 rounded-full text-[11px] font-extrabold bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-300/30 transition shrink-0">
-          🔐 Pengurus
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="themeToggleBtn" type="button" title="Ganti Tema Terang / Gelap" class="w-9 h-9 rounded-full text-sm bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-300/30 transition flex items-center justify-center">
+            ☀️
+          </button>
+          <button id="toggleEditModeBtn" type="button" class="px-3.5 py-2 rounded-full text-[11px] font-extrabold bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-300/30 transition shrink-0">
+            🔐 Pengurus
+          </button>
+        </div>
       </div>
 
-      <div class="text-center space-y-1">
-        <p dir="rtl" lang="ar" class="font-arabic text-2xl sm:text-3xl text-amber-200/95 leading-snug">
+      <!-- NAMA MASJID (ARAB) & TANGGAL OTOMATIS -->
+      <div class="relative z-10 text-center space-y-2 pt-1">
+        <p class="font-arabic text-3xl sm:text-4xl font-bold text-amber-200/95 tracking-wide drop-shadow">
           مسجد جامع الإحسان
         </p>
-        <p class="text-[11px] sm:text-xs text-slate-300/80">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-300/90">
           Pemuda Remaja Kawakilan II • Pasarean, Pamijahan • Bogor
         </p>
-      </div>
-
-      <!-- TANGGAL MASEHI & HIJRIAH OTOMATIS -->
-      <div class="flex justify-center">
-        <div class="glass-dark rounded-full px-4 py-1.5 inline-flex items-center gap-2 text-[11px] font-bold text-amber-200/95 text-center">
-          <span>📅</span>
-          <span id="liveDateText">Memuat tanggal...</span>
+        <div class="flex justify-center pt-0.5">
+          <div class="rounded-full px-4 py-1.5 bg-white/10 border border-white/15 inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-100">
+            <span>🗓️</span>
+            <span id="liveDateText">Memuat tanggal...</span>
+          </div>
         </div>
       </div>
 
@@ -644,6 +720,7 @@
       const SARAN_KEY = "portal_permaka_saran_v2";
       const AGENDA_KEY = "portal_permaka_agenda_v1";
       const ANN_KEY = "portal_permaka_pengumuman_v1";
+      const THEME_KEY = "portal_permaka_theme_v1";
       const SARAN_QUOTA_KEY = "portal_permaka_saran_quota_v1";
       const DEFAULT_DRIVE_ALBUM_URL = "https://drive.google.com/drive/folders/1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz";
 
@@ -671,7 +748,7 @@
           icon: "🏸",
           title: "PB PERMAKA",
           desc: "Pembukuan kok & jadwal main",
-          url: "pembukuan-kok-badminton.html",
+          url: "https://permaka-bogor.github.io/keuangan-badminton/",
           bgClass: "bg-sky-500/15 border-sky-400/25",
         },
         {
@@ -708,53 +785,18 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
       }
 
-      function normalizeDriveImageUrl(url) {
-        const raw = String(url || "").trim();
-        if (!raw) return "";
-        const m1 = raw.match(/\/file\/d\/([^/]+)/);
-        if (m1 && m1[1]) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1000`;
-        const m2 = raw.match(/[?&]id=([^&]+)/);
-        if (m2 && m2[1] && raw.includes("drive.google.com")) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1000`;
-        return raw;
+      function applyTheme(mode) {
+        const isLight = mode === "light";
+        document.body.classList.toggle("light-mode", isLight);
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) btn.textContent = isLight ? "🌙" : "☀️";
       }
 
-      function load() {
-        try {
-          const raw = localStorage.getItem(MENUS_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) menus = parsed;
-          }
-        } catch (e) {}
-      }
-
-      function render() {
-        const grid = document.getElementById("menuGrid");
-        const countEl = document.getElementById("menuCountText");
-        if (countEl) countEl.textContent = `${menus.length} Menu`;
-        if (!grid) return;
-        grid.innerHTML = "";
-        menus.forEach((m) => {
-          const isExternal = m.url && !m.url.startsWith("#");
-          const a = document.createElement("a");
-          a.href = m.url || "#";
-          if (isExternal) {
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-          }
-          a.className = "glass-dark glass-dark-hover rounded-2xl p-4 sm:p-5 flex flex-col gap-3";
-          a.innerHTML = `
-            <div class="w-11 h-11 rounded-2xl border ${m.bgClass || "bg-white/10 border-white/15"} flex items-center justify-center text-xl">
-              ${m.icon || "📌"}
-            </div>
-            <div>
-              <h3 class="text-sm font-extrabold text-white leading-tight">${m.title}</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">${m.desc || ""}</p>
-            </div>
-          `;
-          grid.appendChild(a);
-        });
-      }
+      document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+        const next = document.body.classList.contains("light-mode") ? "dark" : "light";
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      });
 
       const KALENDER_KEY = "portal_permaka_kalender_v1";
       let calViewDate = new Date();
@@ -851,6 +893,43 @@
         if (adminGaleriWrap) adminGaleriWrap.classList.toggle("hidden", !isAdmin);
         if (adminKalenderForm) adminKalenderForm.classList.toggle("hidden", !isAdmin);
         if (adminSaranWrap) adminSaranWrap.classList.toggle("hidden", !isAdmin);
+      }
+
+      // ================= MENU UTAMA & HELPER GAMBAR DRIVE =================
+      function normalizeDriveImageUrl(url) {
+        const raw = String(url || "").trim();
+        if (!raw) return "";
+        const m1 = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        const m2 = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        const id = (m1 && m1[1]) || (m2 && m2[1]);
+        if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
+        return raw;
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(MENUS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) menus = parsed;
+          }
+        } catch (e) {}
+      }
+
+      function render() {
+        const grid = document.getElementById("menuGrid");
+        const countEl = document.getElementById("menuCountText");
+        if (countEl) countEl.textContent = `${menus.length} Menu`;
+        if (!grid) return;
+        grid.innerHTML = menus.map((m) => `
+          <a href="${m.url || "#"}" class="glass-dark glass-dark-hover rounded-2xl p-4 flex flex-col gap-2.5 border ${m.bgClass || "border-white/10"}">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl">${m.icon || "📌"}</div>
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white leading-snug">${m.title || ""}</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${m.desc || ""}</p>
+            </div>
+          </a>
+        `).join("");
       }
 
       // ================= PAPAN PENGUMUMAN (ID / SU) =================
@@ -1747,6 +1826,9 @@
       });
 
       // Init
+      try {
+        applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+      } catch (e) {}
       renderLiveHeaderDate();
       renderIslamicCountdown();
       loadPrayerTimes();
