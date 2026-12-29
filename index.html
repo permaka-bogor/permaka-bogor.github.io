@@ -1390,6 +1390,16 @@
       function saveAgendaLocal() {
         try { localStorage.setItem(AGENDA_KEY, JSON.stringify(agendaData)); } catch (e) {}
       }
+
+      // Mengambil 1 agenda terdekat dari Kalender Kegiatan (>= hari ini)
+      function getNearestUpcomingEvent() {
+        const todayISO = getTodayKey();
+        const upcoming = getAllCalendarEvents()
+          .filter((ev) => ev && ev.date && /^\d{4}-\d{2}-\d{2}$/.test(ev.date) && ev.date >= todayISO)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        return upcoming.length > 0 ? upcoming[0] : null;
+      }
+
       function renderAgenda() {
         const tEl = document.getElementById("agendaTitleText");
         const sEl = document.getElementById("agendaSubText");
@@ -1397,15 +1407,50 @@
         const pWrap = document.getElementById("agendaPamphletWrap");
         const pLink = document.getElementById("agendaPamphletLink");
         const pImg = document.getElementById("agendaPamphletImg");
-        if (tEl) tEl.textContent = agendaData.title || "Agenda PERMAKA";
-        if (sEl) {
-          const timePart = agendaData.time ? ` • ⏰ ${agendaData.time}` : "";
-          sEl.textContent = `📅 ${agendaData.date || "-"}${timePart} • ${agendaData.place || "-"}`;
+        const waBtn = document.getElementById("shareAgendaWaBtn");
+        const iconBox = document.getElementById("agendaIconBox");
+
+        const nearest = getNearestUpcomingEvent();
+
+        if (!nearest) {
+          if (tEl) tEl.textContent = "Tidak ada kegiatan";
+          if (sEl) sEl.textContent = "Belum ada jadwal kegiatan mendatang di kalender.";
+          if (cEl) cEl.classList.add("hidden");
+          if (pWrap) pWrap.classList.add("hidden");
+          if (waBtn) waBtn.classList.add("hidden");
+          if (iconBox) iconBox.textContent = "📭";
+          return;
         }
+
+        const [ny, nm, nd] = nearest.date.split("-").map(Number);
+        const evDateObj = new Date(ny, nm - 1, nd);
+        const masehiStr = evDateObj.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+
+        // Hitung mundur hari
+        const todayObj = new Date();
+        todayObj.setHours(0, 0, 0, 0);
+        const diffDays = Math.round((evDateObj - todayObj) / (1000 * 60 * 60 * 24));
+        if (cEl) {
+          cEl.classList.remove("hidden");
+          cEl.textContent = diffDays === 0 ? "Hari ini!" : `${diffDays} hari lagi`;
+        }
+
+        if (tEl) tEl.textContent = nearest.title || "Agenda PERMAKA";
+        if (sEl) {
+          const timePart = nearest.time ? ` • ⏰ ${nearest.time}` : "";
+          sEl.textContent = `📅 ${masehiStr}${timePart} • ${nearest.place || "Masjid Jami'ul Ihsan"}`;
+        }
+        if (iconBox) iconBox.textContent = "🎉";
+        if (waBtn) waBtn.classList.remove("hidden");
+
         if (pWrap && pLink && pImg) {
-          const imgUrl = normalizeDriveImageUrl(agendaData.pamphletUrl);
+          const imgUrl = normalizeDriveImageUrl(nearest.pamphletUrl);
           if (imgUrl) {
-            pLink.href = agendaData.pamphletUrl;
+            pLink.href = nearest.pamphletUrl;
             pImg.src = imgUrl;
             pWrap.classList.remove("hidden");
           } else {
@@ -1447,12 +1492,14 @@
       }
 
       document.getElementById("shareAgendaWaBtn")?.addEventListener("click", () => {
+        const nearest = getNearestUpcomingEvent();
+        if (!nearest) return;
         shareEventToWA(
-          agendaData.title || "Agenda PERMAKA",
-          agendaData.targetISO || calSelectedISO,
-          agendaData.place,
-          agendaData.time,
-          agendaData.pamphletUrl
+          nearest.title || "Agenda PERMAKA",
+          nearest.date,
+          nearest.place,
+          nearest.time,
+          nearest.pamphletUrl
         );
       });
 
