@@ -796,6 +796,13 @@
           url: "#saranSection",
           bgClass: "bg-rose-500/15 border-rose-400/25",
         },
+        {
+          icon: "🎮",
+          title: "Game Flappy Kok",
+          desc: "Hiburan seru PB PERMAKA",
+          url: "flappy-kok-permaka.html",
+          bgClass: "bg-purple-500/15 border-purple-400/25",
+        },
       ];
       let galeriItems = [];
       let saranList = [];
@@ -966,6 +973,16 @@
         }
         if (menus[2] && (!menus[2].url || menus[2].url === "#" || menus[2].url.includes("pembukuan-kok-badminton"))) {
           menus[2].url = "https://permaka-bogor.github.io/keuangan-badminton/";
+        }
+        // Tambahkan menu Game Flappy Kok jika belum ada di localStorage lama
+        if (!menus.some((m) => m.url === "flappy-kok-permaka.html")) {
+          menus.push({
+            icon: "🎮",
+            title: "Game Flappy Kok",
+            desc: "Hiburan seru PB PERMAKA",
+            url: "flappy-kok-permaka.html",
+            bgClass: "bg-purple-500/15 border-purple-400/25",
+          });
         }
         saveMenusLocal();
       }
