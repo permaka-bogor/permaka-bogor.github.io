@@ -148,7 +148,7 @@
 
       <!-- KARTU AGENDA TERDEKAT (EMAS ELEGAN) -->
       <div class="relative gold-gradient rounded-2xl p-4 text-teal-950 shadow-xl hover:opacity-95 transition">
-        <a id="agendaCardLink" href="#galeriSection" class="flex items-center justify-between gap-3">
+        <a id="agendaCardLink" href="#kalenderSection" class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">Agenda Terdekat</p>
@@ -161,9 +161,14 @@
             🎉
           </div>
         </a>
-        <button id="editAgendaBtn" type="button" class="hidden absolute -top-2 -right-2 px-2.5 py-1 rounded-full bg-teal-950 text-amber-200 text-[10px] font-extrabold shadow-lg border border-amber-300/40 hover:bg-teal-900">
-          ✏️ Edit Agenda
-        </button>
+        <div class="flex flex-wrap items-center justify-end gap-1.5 mt-3 pt-2.5 border-t border-teal-950/10">
+          <button id="shareAgendaWaBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold shadow transition">
+            💬 Bagikan ke WA
+          </button>
+          <button id="editAgendaBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-teal-950 text-amber-200 text-[11px] font-extrabold shadow border border-amber-300/40 hover:bg-teal-900">
+            ✏️ Edit Agenda
+          </button>
+        </div>
       </div>
     </header>
 
@@ -584,6 +589,47 @@
       let calSelectedISO = getTodayKey();
       let calEvents = [];
 
+      function getAllCalendarEvents() {
+        const list = [...calEvents];
+        if (agendaData && agendaData.targetISO && /^\d{4}-\d{2}-\d{2}$/.test(agendaData.targetISO)) {
+          const exists = list.some(
+            (ev) => ev.date === agendaData.targetISO && String(ev.title || "").trim().toLowerCase() === String(agendaData.title || "").trim().toLowerCase()
+          );
+          if (!exists) {
+            list.unshift({
+              id: "agenda-utama",
+              date: agendaData.targetISO,
+              title: agendaData.title || "Agenda PERMAKA",
+              place: agendaData.place || "Masjid Jami'ul Ihsan",
+              isAgenda: true,
+            });
+          }
+        }
+        return list;
+      }
+
+      function shareEventToWA(title, isoDate, place) {
+        const [sy, sm, sd] = String(isoDate || "").split("-").map(Number);
+        const dateObj = (sy && sm && sd) ? new Date(sy, sm - 1, sd) : new Date();
+        const masehi = dateObj.toLocaleDateString("id-ID", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        const hijri = getHijriDateLabel(dateObj);
+        const text =
+          `Assalamu'alaikum Wr. Wb. 🌙\n\n` +
+          `Dengan hormat, kami mengundang seluruh warga & pemuda/i *PERMAKA Bogor (Masjid Jami'ul Ihsan)* untuk hadir pada kegiatan:\n\n` +
+          `📌 *${title}*\n` +
+          `📅 *Hari/Tanggal:* ${masehi}${hijri ? ` (${hijri})` : ""}\n` +
+          `📍 *Tempat:* ${place || "Masjid Jami'ul Ihsan"}\n\n` +
+          `Semoga kita semua diberikan kesehatan dan kelapangan waktu untuk bersama-sama menghadirinya. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.\n\n` +
+          `Wassalamu'alaikum Wr. Wb. 🙏\n` +
+          `🌐 Info lengkap: https://permaka-bogor.github.io/`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      }
+
       function loadKalenderLocal() {
         try {
           const raw = localStorage.getItem(KALENDER_KEY);
@@ -657,6 +703,7 @@
         const listEl = document.getElementById("calEventList");
         if (!gridEl || !labelEl) return;
 
+        const allEvents = getAllCalendarEvents();
         const year = calViewDate.getFullYear();
         const month = calViewDate.getMonth();
         populateCalYearSelect(year);
@@ -675,7 +722,7 @@
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const todayISO = getTodayKey();
 
-        const eventDates = new Set(calEvents.map((ev) => ev.date));
+        const eventDates = new Set(allEvents.map((ev) => ev.date));
         gridEl.innerHTML = "";
 
         for (let i = 0; i < firstDay; i++) {
@@ -708,7 +755,7 @@
           gridEl.appendChild(btn);
         }
 
-        const dayEvents = calEvents.filter((ev) => ev.date === calSelectedISO);
+        const dayEvents = allEvents.filter((ev) => ev.date === calSelectedISO);
         const [sy, sm, sd] = calSelectedISO.split("-").map(Number);
         const selObj = (sy && sm && sd) ? new Date(sy, sm - 1, sd) : new Date();
         const selFormatted = selObj.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -723,15 +770,28 @@
           if (dayEvents.length === 0) {
             listEl.innerHTML = `<p class="text-xs text-slate-400 py-2">Tidak ada jadwal kegiatan pada tanggal ini (kalender tetap aktif untuk semua tahun).</p>`;
           } else {
-            listEl.innerHTML = dayEvents.map((ev) => `
-              <div class="flex items-center justify-between gap-2 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5 text-xs">
-                <div>
-                  <p class="font-extrabold text-white">${ev.title}</p>
-                  <p class="text-[11px] text-slate-400">${ev.place || "Masjid Jami'ul Ihsan"}</p>
+            listEl.innerHTML = dayEvents.map((ev, idx) => `
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5 text-xs">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="font-extrabold text-white">${ev.title}</p>
+                    ${ev.isAgenda ? `<span class="px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 text-[10px] font-bold">Agenda Utama</span>` : ""}
+                  </div>
+                  <p class="text-[11px] text-slate-400">📍 ${ev.place || "Masjid Jami'ul Ihsan"}</p>
                 </div>
-                ${isAdmin ? `<button type="button" data-del-cal="${ev.id}" class="px-2.5 py-1 rounded-lg bg-rose-600/85 text-white text-[11px] font-bold">Hapus</button>` : ""}
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-wa-cal="${idx}" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">💬 Kirim WA</button>
+                  ${isAdmin && !ev.isAgenda ? `<button type="button" data-del-cal="${ev.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-600/85 text-white text-[11px] font-bold">Hapus</button>` : ""}
+                </div>
               </div>
             `).join("");
+
+            listEl.querySelectorAll("[data-wa-cal]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const ev = dayEvents[Number(btn.getAttribute("data-wa-cal"))];
+                if (ev) shareEventToWA(ev.title, ev.date, ev.place);
+              });
+            });
 
             listEl.querySelectorAll("[data-del-cal]").forEach((btn) => {
               btn.addEventListener("click", async () => {
@@ -1221,11 +1281,15 @@
             if (Array.isArray(json.data.portal_kalender)) {
               calEvents = json.data.portal_kalender;
               saveKalenderLocal();
-              renderKalender();
             }
+            renderKalender();
           }
         } catch (e) {}
       }
+
+      document.getElementById("shareAgendaWaBtn")?.addEventListener("click", () => {
+        shareEventToWA(agendaData.title || "Agenda PERMAKA", agendaData.targetISO || calSelectedISO, agendaData.place);
+      });
 
       const editAgendaModal = document.getElementById("editAgendaModal");
       document.getElementById("editAgendaBtn").addEventListener("click", () => {
@@ -1247,6 +1311,7 @@
         };
         saveAgendaLocal();
         renderAgenda();
+        renderKalender();
         await pushAgendaToCloud();
         editAgendaModal.classList.add("hidden");
         showToast("Agenda terdekat diperbarui ✅");
