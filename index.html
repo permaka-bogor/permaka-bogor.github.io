@@ -238,11 +238,6 @@
             <label for="galDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
             <input id="galDriveUrl" type="url" placeholder="Kosongkan untuk auto-buat folder Drive" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
           </div>
-            <div>
-              <label for="galDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
-              <input id="galDriveUrl" type="url" placeholder="Kosongkan untuk auto-buat folder Drive" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
-            </div>
-          </div>
 
           <div>
             <label for="galCoverUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Foto Cover / Background (Opsional)</label>
@@ -511,7 +506,6 @@
           <label for="editGalCategory" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori</label>
           <input id="editGalCategory" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
         </div>
-        </div>
         <div>
           <label for="editGalDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
           <input id="editGalDriveUrl" type="url" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
@@ -621,9 +615,9 @@
         const raw = String(url || "").trim();
         if (!raw) return "";
         const m1 = raw.match(/\/file\/d\/([^/]+)/);
-        if (m1 && m1[1]) return `https://drive.google.com/uc?export=view&id=${m1[1]}`;
+        if (m1 && m1[1]) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1000`;
         const m2 = raw.match(/[?&]id=([^&]+)/);
-        if (m2 && m2[1] && raw.includes("drive.google.com")) return `https://drive.google.com/uc?export=view&id=${m2[1]}`;
+        if (m2 && m2[1] && raw.includes("drive.google.com")) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1000`;
         return raw;
       }
 
