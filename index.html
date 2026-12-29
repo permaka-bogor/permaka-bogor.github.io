@@ -710,6 +710,44 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT MENU LAYANAN UTAMA (KHUSUS PENGURUS) -->
+  <div id="editMenuModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/25 w-full max-w-md p-5 space-y-4 text-white">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">Ubah Menu Layanan Utama</h3>
+          <p class="text-xs text-slate-400">Ubah nama, deskripsi, ikon, atau link tujuan.</p>
+        </div>
+        <button id="closeEditMenuModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="editMenuForm" class="space-y-3">
+        <input id="editMenuIdx" type="hidden" />
+        <div class="grid grid-cols-4 gap-2">
+          <div class="col-span-1">
+            <label for="inMenuIcon" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Ikon</label>
+            <input id="inMenuIcon" type="text" class="input-dark w-full rounded-xl px-3 py-2.5 text-center text-base" required />
+          </div>
+          <div class="col-span-3">
+            <label for="inMenuTitle" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Nama Menu</label>
+            <input id="inMenuTitle" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" required />
+          </div>
+        </div>
+        <div>
+          <label for="inMenuDesc" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Deskripsi Singkat</label>
+          <input id="inMenuDesc" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
+        <div>
+          <label for="inMenuUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Tujuan (URL)</label>
+          <input id="inMenuUrl" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" required />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelEditMenuModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Simpan Menu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -734,7 +772,7 @@
           icon: "💰",
           title: "Keuangan & Transparansi",
           desc: "Laporan kas & donasi warga",
-          url: "#kalenderSection",
+          url: "https://permaka-bogor.github.io/keuangan-pengajian/",
           bgClass: "bg-emerald-500/15 border-emerald-400/25",
         },
         {
@@ -893,6 +931,7 @@
         if (adminGaleriWrap) adminGaleriWrap.classList.toggle("hidden", !isAdmin);
         if (adminKalenderForm) adminKalenderForm.classList.toggle("hidden", !isAdmin);
         if (adminSaranWrap) adminSaranWrap.classList.toggle("hidden", !isAdmin);
+        render();
       }
 
       // ================= MENU UTAMA & HELPER GAMBAR DRIVE =================
@@ -906,6 +945,10 @@
         return raw;
       }
 
+      function saveMenusLocal() {
+        try { localStorage.setItem(MENUS_KEY, JSON.stringify(menus)); } catch (e) {}
+      }
+
       function load() {
         try {
           const raw = localStorage.getItem(MENUS_KEY);
@@ -914,6 +957,13 @@
             if (Array.isArray(parsed) && parsed.length > 0) menus = parsed;
           }
         } catch (e) {}
+        // Pastikan link Keuangan Pengajian & PB PERMAKA selalu mengarah ke repo yang benar
+        if (menus[0] && (!menus[0].url || menus[0].url === "#" || menus[0].url.includes("#kalender"))) {
+          menus[0].url = "https://permaka-bogor.github.io/keuangan-pengajian/";
+        }
+        if (menus[2] && (!menus[2].url || menus[2].url === "#" || menus[2].url.includes("pembukuan-kok-badminton"))) {
+          menus[2].url = "https://permaka-bogor.github.io/keuangan-badminton/";
+        }
       }
 
       function render() {
@@ -921,16 +971,58 @@
         const countEl = document.getElementById("menuCountText");
         if (countEl) countEl.textContent = `${menus.length} Menu`;
         if (!grid) return;
-        grid.innerHTML = menus.map((m) => `
-          <a href="${m.url || "#"}" class="glass-dark glass-dark-hover rounded-2xl p-4 flex flex-col gap-2.5 border ${m.bgClass || "border-white/10"}">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl">${m.icon || "📌"}</div>
-            <div>
-              <h3 class="text-xs sm:text-sm font-extrabold text-white leading-snug">${m.title || ""}</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${m.desc || ""}</p>
-            </div>
-          </a>
+        grid.innerHTML = menus.map((m, idx) => `
+          <div class="relative group">
+            <a href="${m.url || "#"}" class="glass-dark glass-dark-hover rounded-2xl p-4 flex flex-col gap-2.5 border ${m.bgClass || "border-white/10"} h-full">
+              <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl">${m.icon || "📌"}</div>
+              <div>
+                <h3 class="text-xs sm:text-sm font-extrabold text-white leading-snug">${m.title || ""}</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${m.desc || ""}</p>
+              </div>
+            </a>
+            ${isAdmin ? `<button type="button" data-edit-menu="${idx}" title="Ubah Menu" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-300 text-teal-950 text-xs font-bold flex items-center justify-center shadow">✏️</button>` : ""}
+          </div>
         `).join("");
+
+        grid.querySelectorAll("[data-edit-menu]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute("data-edit-menu"));
+            const m = menus[idx];
+            if (!m) return;
+            document.getElementById("editMenuIdx").value = String(idx);
+            document.getElementById("inMenuIcon").value = m.icon || "📌";
+            document.getElementById("inMenuTitle").value = m.title || "";
+            document.getElementById("inMenuDesc").value = m.desc || "";
+            document.getElementById("inMenuUrl").value = m.url || "";
+            document.getElementById("editMenuModal").classList.remove("hidden");
+          });
+        });
       }
+
+      const editMenuModal = document.getElementById("editMenuModal");
+      document.getElementById("closeEditMenuModalBtn")?.addEventListener("click", () => editMenuModal.classList.add("hidden"));
+      document.getElementById("cancelEditMenuModalBtn")?.addEventListener("click", () => editMenuModal.classList.add("hidden"));
+      editMenuModal?.addEventListener("click", (e) => {
+        if (e.target === editMenuModal) editMenuModal.classList.add("hidden");
+      });
+      document.getElementById("editMenuForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById("editMenuIdx").value);
+        if (!menus[idx]) return;
+        menus[idx] = {
+          ...menus[idx],
+          icon: document.getElementById("inMenuIcon").value.trim() || "📌",
+          title: document.getElementById("inMenuTitle").value.trim(),
+          desc: document.getElementById("inMenuDesc").value.trim(),
+          url: document.getElementById("inMenuUrl").value.trim() || "#",
+        };
+        saveMenusLocal();
+        render();
+        editMenuModal.classList.add("hidden");
+        showToast("Menu berhasil diperbarui ✅");
+      });
 
       // ================= PAPAN PENGUMUMAN (ID / SU) =================
       function loadAnnLocal() {
