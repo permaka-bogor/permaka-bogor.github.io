@@ -961,12 +961,13 @@
         if (menus[0] && (!menus[0].url || menus[0].url === "#" || menus[0].url.includes("#kalender"))) {
           menus[0].url = "https://permaka-bogor.github.io/keuangan-pengajian/";
         }
-        if (menus[1] && (!menus[1].url || menus[1].url === "#" || menus[1].url.includes("#galeri"))) {
+        if (menus[1] && menus[1].url !== "https://permaka-bogor.github.io/naskah-pengajian/") {
           menus[1].url = "https://permaka-bogor.github.io/naskah-pengajian/";
         }
         if (menus[2] && (!menus[2].url || menus[2].url === "#" || menus[2].url.includes("pembukuan-kok-badminton"))) {
           menus[2].url = "https://permaka-bogor.github.io/keuangan-badminton/";
         }
+        saveMenusLocal();
       }
 
       function render() {
