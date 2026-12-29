@@ -98,6 +98,19 @@
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     @media (min-width: 768px) { #toast { bottom: 28px; } }
+
+    @keyframes permaka-marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: permaka-marquee 22s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
   </style>
 </head>
 <body class="pb-28 md:pb-14">
@@ -194,6 +207,33 @@
         </div>
         <!-- PREVIEW PAMFLET DI ATAS DISEMBUNYIKAN AGAR TAMPILAN HERO TETAP RINGKAS -->
         <div id="agendaPamphletWrap" class="hidden"></div>
+      </div>
+
+      <!-- PAPAN PENGUMUMAN (RUNNING TEXT) + BAHASA ID / SU + KIRIM WA -->
+      <div class="glass-dark rounded-2xl p-3 border border-amber-300/20 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">📢 Pengumuman</span>
+            <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-[10px] font-extrabold">
+              <button id="langIdBtn" type="button" class="px-2 py-0.5 rounded-md bg-amber-300 text-teal-950 transition">ID</button>
+              <button id="langSuBtn" type="button" class="px-2 py-0.5 rounded-md text-slate-300 hover:text-white transition">SU</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="shareAnnWaBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold transition">
+              💬 Kirim WA
+            </button>
+            <button id="editAnnBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-amber-200 text-[10px] font-extrabold border border-amber-300/30 transition">
+              ✏️ Ubah
+            </button>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-xl bg-black/25 px-3 py-1.5 border border-white/5">
+          <div id="annMarqueeTrack" class="marquee-track text-xs font-semibold text-amber-100/95">
+            <span id="annText1" class="pr-12"></span>
+            <span id="annText2" class="pr-12" aria-hidden="true"></span>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -567,6 +607,33 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT PENGUMUMAN (KHUSUS PENGURUS) -->
+  <div id="editAnnModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/25 w-full max-w-md p-5 space-y-4 text-white">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">Ubah Papan Pengumuman</h3>
+          <p class="text-xs text-slate-400">Isi singkat dalam Bahasa Indonesia &amp; Bahasa Sunda.</p>
+        </div>
+        <button id="closeEditAnnModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <form id="editAnnForm" class="space-y-3">
+        <div>
+          <label for="inAnnId" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Bahasa Indonesia (ID)</label>
+          <textarea id="inAnnId" rows="2" placeholder="Cth: Mari hadiri pengajian rutin & jaga kebersihan Masjid Jami'ul Ihsan." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm resize-none" required></textarea>
+        </div>
+        <div>
+          <label for="inAnnSu" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Bahasa Sunda (SU)</label>
+          <textarea id="inAnnSu" rows="2" placeholder="Cth: Mangga urang ngahadiran pangaosan rutin & ngajaga kabersihan Masjid Jami'ul Ihsan." class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm resize-none" required></textarea>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelEditAnnModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -576,6 +643,7 @@
       const GALERI_KEY = "portal_permaka_galeri_v2";
       const SARAN_KEY = "portal_permaka_saran_v2";
       const AGENDA_KEY = "portal_permaka_agenda_v1";
+      const ANN_KEY = "portal_permaka_pengumuman_v1";
       const SARAN_QUOTA_KEY = "portal_permaka_saran_quota_v1";
       const DEFAULT_DRIVE_ALBUM_URL = "https://drive.google.com/drive/folders/1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz";
 
@@ -583,64 +651,52 @@
       let adminPasswordCache = "";
       let editMode = false;
       let toastTimer = null;
-
+      let activeGaleriCategory = "Semua";
       let menus = [
         {
-          id: "keuangan",
-          title: "Keuangan",
-          desc: "Kas Pengajian",
           icon: "💰",
-          bgClass: "bg-amber-400/15 border-amber-300/25",
-          url: "https://permaka-bogor.github.io/keuangan-pengajian/",
+          title: "Keuangan & Transparansi",
+          desc: "Laporan kas & donasi warga",
+          url: "#kalenderSection",
+          bgClass: "bg-emerald-500/15 border-emerald-400/25",
         },
         {
-          id: "naskah",
-          title: "Naskah Pengajian",
-          desc: "Naskah MC, Tahlil",
-          icon: "🎙️",
-          bgClass: "bg-emerald-400/15 border-emerald-300/25",
-          url: "https://permaka-bogor.github.io/naskah-pengajian/",
+          icon: "📄",
+          title: "Naskah & Surat",
+          desc: "Undangan & arsip kegiatan",
+          url: "#galeriSection",
+          bgClass: "bg-amber-500/15 border-amber-400/25",
         },
         {
-          id: "pb",
-          title: "Unit Usaha",
-          desc: "PB PERMAKA",
           icon: "🏸",
-          bgClass: "bg-sky-400/15 border-sky-300/25",
-          url: "https://permaka-bogor.github.io/keuangan-badminton/",
+          title: "PB PERMAKA",
+          desc: "Pembukuan kok & jadwal main",
+          url: "pembukuan-kok-badminton.html",
+          bgClass: "bg-sky-500/15 border-sky-400/25",
         },
         {
-          id: "saran",
-          title: "Saran Warga",
-          desc: "Kirim Aspirasi",
           icon: "💬",
-          bgClass: "bg-rose-400/15 border-rose-300/25",
+          title: "Kotak Saran",
+          desc: "Masukan & solusi untuk warga",
           url: "#saranSection",
+          bgClass: "bg-rose-500/15 border-rose-400/25",
         },
       ];
-
-      let galeriItems = [
-        {
-          id: "tahun-baru-2026",
-          title: "Selamatan & Tahlilan Tahun Baru",
-          date: "31 Des 2026",
-          category: "Selamatan & PHBI",
-          desc: "Doa bersama, tahlilan, dan selamatan menyambut tahun baru di Masjid Jami'ul Ihsan.",
-          driveUrl: "https://drive.google.com/drive/folders/1cRzKZ4eCRsJ0lppz4L8iAscVdoSK8VKz",
-          coverUrl: "",
-        },
-      ];
-      let activeGaleriCategory = "Semua";
-
+      let galeriItems = [];
       let saranList = [];
-
       let agendaData = {
         title: "Selamatan & Tahlilan Tahun Baru",
         date: "31 Desember 2026",
+        targetISO: "2026-12-31",
         time: "19:30 WIB - selesai",
         place: "Lapangan PB PERMAKA",
-        targetISO: "2026-12-31",
         pamphletUrl: "",
+      };
+
+      let annLang = "id";
+      let annData = {
+        id: "Assalamu'alaikum, mari kita jaga kebersihan & ramaikan kegiatan di Masjid Jami'ul Ihsan bersama PERMAKA Kawakilan II.",
+        su: "Assalamu'alaikum, mangga urang sasarengan ngajaga kabersihan & ngaramekeun kagiatan di Masjid Jami'ul Ihsan sareng PERMAKA Kawakilan II.",
       };
 
       function showToast(msg) {
@@ -783,6 +839,7 @@
         const toggleBtn = document.getElementById("toggleEditModeBtn");
         const bottomBtn = document.getElementById("bottomPengurusBtn");
         const editAgendaBtn = document.getElementById("editAgendaBtn");
+        const editAnnBtn = document.getElementById("editAnnBtn");
         const adminGaleriWrap = document.getElementById("adminGaleriWrap");
         const adminKalenderForm = document.getElementById("adminKalenderForm");
         const adminSaranWrap = document.getElementById("adminSaranWrap");
@@ -790,82 +847,143 @@
         if (toggleBtn) toggleBtn.textContent = isAdmin ? "🔓 Pengurus Aktif" : "🔐 Pengurus";
         if (bottomBtn) bottomBtn.querySelector("span:last-child").textContent = isAdmin ? "Aktif" : "Pengurus";
         if (editAgendaBtn) editAgendaBtn.classList.toggle("hidden", !isAdmin);
+        if (editAnnBtn) editAnnBtn.classList.toggle("hidden", !isAdmin);
         if (adminGaleriWrap) adminGaleriWrap.classList.toggle("hidden", !isAdmin);
         if (adminKalenderForm) adminKalenderForm.classList.toggle("hidden", !isAdmin);
         if (adminSaranWrap) adminSaranWrap.classList.toggle("hidden", !isAdmin);
       }
 
-      function populateCalYearSelect(targetYear) {
-        const yearSel = document.getElementById("calYearSelect");
-        if (!yearSel) return;
-        const baseYear = new Date().getFullYear();
-        const startYear = Math.min(2025, baseYear - 1, targetYear);
-        const endYear = Math.max(2035, baseYear + 9, targetYear + 2);
-        yearSel.innerHTML = "";
-        for (let y = startYear; y <= endYear; y++) {
-          const opt = document.createElement("option");
-          opt.value = String(y);
-          opt.textContent = String(y);
-          yearSel.appendChild(opt);
+      // ================= PAPAN PENGUMUMAN (ID / SU) =================
+      function loadAnnLocal() {
+        try {
+          const raw = localStorage.getItem(ANN_KEY);
+          if (raw) annData = { ...annData, ...JSON.parse(raw) };
+        } catch (e) {}
+      }
+      function saveAnnLocal() {
+        try { localStorage.setItem(ANN_KEY, JSON.stringify(annData)); } catch (e) {}
+      }
+      function renderAnnouncement() {
+        const t1 = document.getElementById("annText1");
+        const t2 = document.getElementById("annText2");
+        const idBtn = document.getElementById("langIdBtn");
+        const suBtn = document.getElementById("langSuBtn");
+        const msg = (annLang === "su" ? annData.su : annData.id) || annData.id;
+        if (t1) t1.textContent = msg;
+        if (t2) t2.textContent = msg;
+        if (idBtn && suBtn) {
+          idBtn.className = annLang === "id"
+            ? "px-2 py-0.5 rounded-md bg-amber-300 text-teal-950 transition"
+            : "px-2 py-0.5 rounded-md text-slate-300 hover:text-white transition";
+          suBtn.className = annLang === "su"
+            ? "px-2 py-0.5 rounded-md bg-amber-300 text-teal-950 transition"
+            : "px-2 py-0.5 rounded-md text-slate-300 hover:text-white transition";
         }
-        yearSel.value = String(targetYear);
       }
 
+      document.getElementById("langIdBtn")?.addEventListener("click", () => {
+        annLang = "id";
+        renderAnnouncement();
+      });
+      document.getElementById("langSuBtn")?.addEventListener("click", () => {
+        annLang = "su";
+        renderAnnouncement();
+      });
+      document.getElementById("shareAnnWaBtn")?.addEventListener("click", () => {
+        const msg = annLang === "su" ? annData.su : annData.id;
+        const text = annLang === "su"
+          ? `📢 *BEWARA PERMAKA (Pemuda Remaja Kawakilan II)*\n\n${msg}\n\nHatur nuhun 🙏\n🌐 https://permaka-bogor.github.io/`
+          : `📢 *PENGUMUMAN PERMAKA (Pemuda Remaja Kawakilan II)*\n\n${msg}\n\nTerima kasih 🙏\n🌐 https://permaka-bogor.github.io/`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      });
+
+      const editAnnModal = document.getElementById("editAnnModal");
+      document.getElementById("editAnnBtn")?.addEventListener("click", () => {
+        document.getElementById("inAnnId").value = annData.id || "";
+        document.getElementById("inAnnSu").value = annData.su || "";
+        editAnnModal.classList.remove("hidden");
+      });
+      document.getElementById("closeEditAnnModalBtn")?.addEventListener("click", () => editAnnModal.classList.add("hidden"));
+      document.getElementById("cancelEditAnnModalBtn")?.addEventListener("click", () => editAnnModal.classList.add("hidden"));
+      editAnnModal?.addEventListener("click", (e) => {
+        if (e.target === editAnnModal) editAnnModal.classList.add("hidden");
+      });
+      document.getElementById("editAnnForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        annData = {
+          id: document.getElementById("inAnnId").value.trim(),
+          su: document.getElementById("inAnnSu").value.trim(),
+        };
+        saveAnnLocal();
+        renderAnnouncement();
+        editAnnModal.classList.add("hidden");
+        showToast("Pengumuman diperbarui ✅");
+      });
+
+      // ================= KALENDER KEGIATAN =================
       function renderKalender() {
+        const gridEl = document.getElementById("calGrid");
         const labelEl = document.getElementById("calMonthLabel");
-        const hijriHintEl = document.getElementById("calHijriMonthHint");
         const monthSel = document.getElementById("calMonthSelect");
         const yearSel = document.getElementById("calYearSelect");
-        const gridEl = document.getElementById("calGrid");
+        const hijriHintEl = document.getElementById("calHijriMonthHint");
         const selLabelEl = document.getElementById("calSelectedLabel");
         const selHijriEl = document.getElementById("calSelectedHijri");
         const countEl = document.getElementById("calEventCount");
         const listEl = document.getElementById("calEventList");
-        if (!gridEl || !labelEl) return;
+        if (!gridEl) return;
 
-        const allEvents = getAllCalendarEvents();
         const year = calViewDate.getFullYear();
         const month = calViewDate.getMonth();
-        populateCalYearSelect(year);
-        if (monthSel) monthSel.value = String(month);
-        if (yearSel) yearSel.value = String(year);
+        const monthNames = [
+          "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+          "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
 
-        const monthName = new Date(year, month, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" });
-        labelEl.textContent = monthName;
+        if (labelEl) labelEl.textContent = `${monthNames[month]} ${year}`;
+        if (monthSel) monthSel.value = String(month);
+        if (yearSel && yearSel.options.length === 0) {
+          const curY = new Date().getFullYear();
+          for (let y = curY - 2; y <= curY + 5; y++) {
+            const opt = document.createElement("option");
+            opt.value = String(y);
+            opt.textContent = String(y);
+            yearSel.appendChild(opt);
+          }
+        }
+        if (yearSel) yearSel.value = String(year);
         if (hijriHintEl) {
-          const hStart = getHijriDateLabel(new Date(year, month, 1));
-          const hEnd = getHijriDateLabel(new Date(year, month + 1, 0));
-          hijriHintEl.textContent = hStart && hEnd ? `Hijriah: ${hStart} – ${hEnd}` : "";
+          hijriHintEl.textContent = getHijriDateLabel(new Date(year, month, 1));
         }
 
         const firstDay = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const todayISO = getTodayKey();
+        const allEvents = getAllCalendarEvents();
 
-        const eventDates = new Set(allEvents.map((ev) => ev.date));
         gridEl.innerHTML = "";
-
         for (let i = 0; i < firstDay; i++) {
           const empty = document.createElement("div");
-          empty.className = "h-10 rounded-xl bg-white/[0.02]";
+          empty.className = "h-10";
           gridEl.appendChild(empty);
         }
 
-        for (let day = 1; day <= daysInMonth; day++) {
-          const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-          const hasEvent = eventDates.has(iso);
-          const isSelected = iso === calSelectedISO;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
           const isToday = iso === todayISO;
-          const isSunday = new Date(year, month, day).getDay() === 0;
+          const isSelected = iso === calSelectedISO;
+          const hasEvent = allEvents.some((ev) => ev.date === iso);
 
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = [
-            "h-10 rounded-xl text-xs font-bold flex flex-col items-center justify-center relative transition",
-            isSelected ? "gold-gradient text-teal-950 shadow" : isSunday ? "bg-rose-500/10 text-rose-200 hover:bg-rose-500/20" : "bg-white/5 text-slate-200 hover:bg-white/10",
-            isToday && !isSelected ? "ring-1 ring-amber-300" : "",
-          ].join(" ");
-          btn.innerHTML = `<span>${day}</span>${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? "bg-teal-950" : "bg-emerald-400"} mt-0.5"></span>` : ""}`;
+          btn.className =
+            "h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold relative transition " +
+            (isSelected
+              ? "gold-gradient text-teal-950 shadow-lg"
+              : isToday
+              ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
+              : "bg-white/5 text-slate-200 hover:bg-white/10");
+          btn.innerHTML = `<span>${d}</span>${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? "bg-teal-950" : "bg-amber-300"} absolute bottom-1"></span>` : ""}`;
           btn.addEventListener("click", () => {
             calSelectedISO = iso;
             const dateInp = document.getElementById("calDateInput");
@@ -1633,12 +1751,14 @@
       renderIslamicCountdown();
       loadPrayerTimes();
       load();
+      loadAnnLocal();
       loadAgendaLocal();
       loadGaleriLocal();
       loadKalenderLocal();
       loadSaranLocal();
       updateEditButtonUI();
       render();
+      renderAnnouncement();
       renderAgenda();
       renderGaleri();
       renderKalender();
