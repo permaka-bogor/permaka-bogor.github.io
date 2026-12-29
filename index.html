@@ -169,10 +169,10 @@
             ✏️ Edit Agenda
           </button>
         </div>
-        <!-- PREVIEW PAMFLET AGENDA (MUNCUL JIKA ADA LINK) -->
+        <!-- PREVIEW PAMFLET AGENDA (OTOMATIS TANPA TERPOTONG) -->
         <div id="agendaPamphletWrap" class="hidden mt-3 pt-3 border-t border-teal-950/15">
-          <a id="agendaPamphletLink" href="#" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-teal-950/15 shadow-md bg-teal-950/10">
-            <img id="agendaPamphletImg" src="" alt="Pamflet Agenda PERMAKA" class="w-full max-h-72 object-cover" onerror="document.getElementById('agendaPamphletWrap').classList.add('hidden')" />
+          <a id="agendaPamphletLink" href="#" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-teal-950/15 shadow-md bg-teal-950/10 p-1">
+            <img id="agendaPamphletImg" src="" alt="Pamflet Agenda PERMAKA" class="w-full h-auto max-h-[560px] object-contain mx-auto rounded-lg" onerror="document.getElementById('agendaPamphletWrap').classList.add('hidden')" />
           </a>
         </div>
       </div>
@@ -225,9 +225,19 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
+              <label for="galTime" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Jam / Waktu (Opsional)</label>
+              <input id="galTime" type="text" placeholder="Cth: 19:00 s.d Selesai" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+            </div>
+            <div>
               <label for="galCategory" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori (Tulis Bebas)</label>
               <input id="galCategory" type="text" placeholder="Cth: PHBI / Pengajian / Kerja Bakti" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" required />
             </div>
+          </div>
+
+          <div>
+            <label for="galDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
+            <input id="galDriveUrl" type="url" placeholder="Kosongkan untuk auto-buat folder Drive" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+          </div>
             <div>
               <label for="galDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
               <input id="galDriveUrl" type="url" placeholder="Kosongkan untuk auto-buat folder Drive" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
@@ -493,9 +503,14 @@
             <input id="editGalDate" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
           </div>
           <div>
-            <label for="editGalCategory" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori</label>
-            <input id="editGalCategory" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+            <label for="editGalTime" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Jam / Waktu (Opsional)</label>
+            <input id="editGalTime" type="text" placeholder="Cth: 19:00 s.d Selesai" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
           </div>
+        </div>
+        <div>
+          <label for="editGalCategory" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Kategori</label>
+          <input id="editGalCategory" type="text" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
         </div>
         <div>
           <label for="editGalDriveUrl" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Album Google Drive</label>
@@ -693,7 +708,7 @@
           `📅 *Hari/Tanggal:* ${masehi}${hijri ? ` (${hijri})` : ""}\n` +
           (timeStr ? `⏰ *Waktu:* ${timeStr}\n` : "") +
           `📍 *Tempat:* ${place || "Masjid Jami'ul Ihsan"}\n` +
-          (pamphletUrl ? `🖼️ *Lihat Pamflet:* ${pamphletUrl}\n` : "") +
+          (pamphletUrl ? `🖼️ *Lihat Pamflet Full:* ${pamphletUrl}\n` : "") +
           `\nSemoga kita semua diberikan kesehatan dan kelapangan waktu untuk bersama-sama menghadirinya. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.\n\n` +
           `Wassalamu'alaikum Wr. Wb. 🙏\n` +
           `🌐 Info lengkap: https://permaka-bogor.github.io/`;
@@ -1083,12 +1098,11 @@
           const card = document.createElement("div");
           card.className = "glass-dark rounded-2xl overflow-hidden flex flex-col justify-between";
           card.innerHTML = `
-            <div class="relative h-32 flex flex-col items-center justify-center gap-1 overflow-hidden" style="background: linear-gradient(135deg, #134e4a, #064e3b);">
+            <div class="relative ${coverImg ? "bg-black/40 p-2 min-h-[14rem]" : "h-32"} flex flex-col items-center justify-center gap-1 overflow-hidden" ${coverImg ? "" : 'style="background: linear-gradient(135deg, #134e4a, #064e3b);"'}>
               ${coverImg
-                ? `<img src="${coverImg}" alt="${item.title}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />
-                   <div class="absolute inset-0 bg-black/35"></div>`
+                ? `<img src="${coverImg}" alt="${item.title}" class="w-full h-auto max-h-72 object-contain rounded-lg relative z-10" onerror="this.style.display='none'" />`
                 : `<span class="text-3xl relative z-10">🎉</span>`}
-              <span class="relative z-10 text-[10px] font-bold text-amber-200 bg-black/40 px-2.5 py-0.5 rounded-full">${item.date || ""}</span>
+              <span class="relative z-10 text-[10px] font-bold text-amber-200 bg-black/50 px-2.5 py-0.5 rounded-full mt-1">${item.date || ""}${item.time ? ` • ⏰ ${item.time}` : ""}</span>
               ${isAdmin ? `
                 <div class="absolute top-2 right-2 z-20 flex items-center gap-1.5">
                   <button type="button" data-edit-gal="${item.id || idx}" title="Edit Album" class="w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-300 text-teal-950 text-xs font-bold flex items-center justify-center shadow">✏️</button>
@@ -1113,6 +1127,7 @@
               document.getElementById("editGalId").value = String(item.id);
               document.getElementById("editGalTitle").value = item.title || "";
               document.getElementById("editGalDate").value = item.date || "";
+              document.getElementById("editGalTime").value = item.time || "";
               document.getElementById("editGalCategory").value = item.category || "";
               document.getElementById("editGalDriveUrl").value = item.driveUrl || "";
               document.getElementById("editGalCoverUrl").value = item.coverUrl || "";
@@ -1149,6 +1164,7 @@
             ...galeriItems[idx],
             title: document.getElementById("editGalTitle").value.trim(),
             date: document.getElementById("editGalDate").value.trim(),
+            time: document.getElementById("editGalTime").value.trim(),
             category: document.getElementById("editGalCategory").value.trim(),
             driveUrl: document.getElementById("editGalDriveUrl").value.trim() || DEFAULT_DRIVE_ALBUM_URL,
             coverUrl: document.getElementById("editGalCoverUrl").value.trim(),
@@ -1166,6 +1182,7 @@
         e.preventDefault();
         const title = document.getElementById("galTitle").value.trim();
         const date = document.getElementById("galDate").value.trim();
+        const time = document.getElementById("galTime").value.trim();
         const category = document.getElementById("galCategory").value.trim();
         let driveUrl = document.getElementById("galDriveUrl").value.trim();
         const coverUrl = document.getElementById("galCoverUrl").value.trim();
@@ -1199,6 +1216,7 @@
             id: Date.now(),
             title,
             date,
+            time,
             category,
             desc,
             driveUrl: driveUrl || DEFAULT_DRIVE_ALBUM_URL,
