@@ -169,6 +169,12 @@
             ✏️ Edit Agenda
           </button>
         </div>
+        <!-- PREVIEW PAMFLET AGENDA (MUNCUL JIKA ADA LINK) -->
+        <div id="agendaPamphletWrap" class="hidden mt-3 pt-3 border-t border-teal-950/15">
+          <a id="agendaPamphletLink" href="#" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-teal-950/15 shadow-md bg-teal-950/10">
+            <img id="agendaPamphletImg" src="" alt="Pamflet Agenda PERMAKA" class="w-full max-h-72 object-cover" onerror="document.getElementById('agendaPamphletWrap').classList.add('hidden')" />
+          </a>
+        </div>
       </div>
     </header>
 
@@ -301,11 +307,15 @@
         <!-- FORM TAMBAH JADWAL (KHUSUS PENGURUS) -->
         <form id="adminKalenderForm" class="hidden border-t border-white/10 pt-4 space-y-3">
           <p class="text-xs font-extrabold text-amber-200">🗓️ Tambah Jadwal Kegiatan (Khusus Pengurus)</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input id="calDateInput" type="date" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm" required />
+            <input id="calTimeInput" type="text" placeholder="Jam (cth: 19:30 WIB - selesai)" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input id="calTitleInput" type="text" placeholder="Cth: Pengajian Rutin / Tahlil" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm" required />
             <input id="calPlaceInput" type="text" placeholder="Lokasi / Imam (opsional)" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm" />
           </div>
+          <input id="calPamphletInput" type="url" placeholder="Link Foto Pamflet Google Drive (opsional)" class="input-dark w-full rounded-xl px-3 py-2 text-xs sm:text-sm" />
           <div class="flex justify-end">
             <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">+ Simpan Jadwal</button>
           </div>
@@ -442,8 +452,16 @@
           <input id="inAgendaTargetISO" type="date" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div>
+          <label for="inAgendaTime" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Jam / Waktu Acara</label>
+          <input id="inAgendaTime" type="text" placeholder="Cth: 19:30 WIB - selesai" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
           <label for="inAgendaPlace" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Tempat / Lokasi</label>
           <input id="inAgendaPlace" type="text" placeholder="Cth: Masjid Jami'ul Ihsan" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
+        <div>
+          <label for="inAgendaPamphlet" class="block text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1">Link Foto Pamflet (Opsional)</label>
+          <input id="inAgendaPamphlet" type="url" placeholder="Tempel link Google Drive / gambar pamflet" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div class="flex gap-2 pt-1">
           <button id="cancelAgendaModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Batal</button>
@@ -523,8 +541,10 @@
       let agendaData = {
         title: "Selamatan & Tahlilan Tahun Baru",
         date: "31 Desember 2026",
+        time: "19:30 WIB - selesai",
         place: "Lapangan PB PERMAKA",
         targetISO: "2026-12-31",
+        pamphletUrl: "",
       };
 
       function showToast(msg) {
@@ -599,8 +619,10 @@
             list.unshift({
               id: "agenda-utama",
               date: agendaData.targetISO,
+              time: agendaData.time || "",
               title: agendaData.title || "Agenda PERMAKA",
               place: agendaData.place || "Masjid Jami'ul Ihsan",
+              pamphletUrl: agendaData.pamphletUrl || "",
               isAgenda: true,
             });
           }
@@ -608,7 +630,7 @@
         return list;
       }
 
-      function shareEventToWA(title, isoDate, place) {
+      function shareEventToWA(title, isoDate, place, timeStr, pamphletUrl) {
         const [sy, sm, sd] = String(isoDate || "").split("-").map(Number);
         const dateObj = (sy && sm && sd) ? new Date(sy, sm - 1, sd) : new Date();
         const masehi = dateObj.toLocaleDateString("id-ID", {
@@ -623,8 +645,10 @@
           `Dengan hormat, kami mengundang seluruh warga & pemuda/i *PERMAKA Bogor (Masjid Jami'ul Ihsan)* untuk hadir pada kegiatan:\n\n` +
           `📌 *${title}*\n` +
           `📅 *Hari/Tanggal:* ${masehi}${hijri ? ` (${hijri})` : ""}\n` +
-          `📍 *Tempat:* ${place || "Masjid Jami'ul Ihsan"}\n\n` +
-          `Semoga kita semua diberikan kesehatan dan kelapangan waktu untuk bersama-sama menghadirinya. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.\n\n` +
+          (timeStr ? `⏰ *Waktu:* ${timeStr}\n` : "") +
+          `📍 *Tempat:* ${place || "Masjid Jami'ul Ihsan"}\n` +
+          (pamphletUrl ? `🖼️ *Lihat Pamflet:* ${pamphletUrl}\n` : "") +
+          `\nSemoga kita semua diberikan kesehatan dan kelapangan waktu untuk bersama-sama menghadirinya. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.\n\n` +
           `Wassalamu'alaikum Wr. Wb. 🙏\n` +
           `🌐 Info lengkap: https://permaka-bogor.github.io/`;
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
@@ -777,7 +801,8 @@
                     <p class="font-extrabold text-white">${ev.title}</p>
                     ${ev.isAgenda ? `<span class="px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-200 text-[10px] font-bold">Agenda Utama</span>` : ""}
                   </div>
-                  <p class="text-[11px] text-slate-400">📍 ${ev.place || "Masjid Jami'ul Ihsan"}</p>
+                  <p class="text-[11px] text-slate-400">${ev.time ? `⏰ ${ev.time} • ` : ""}📍 ${ev.place || "Masjid Jami'ul Ihsan"}</p>
+                  ${ev.pamphletUrl ? `<a href="${ev.pamphletUrl}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-[11px] font-bold text-amber-300 hover:underline">🖼️ Lihat Pamflet ↗</a>` : ""}
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" data-wa-cal="${idx}" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">💬 Kirim WA</button>
@@ -789,7 +814,7 @@
             listEl.querySelectorAll("[data-wa-cal]").forEach((btn) => {
               btn.addEventListener("click", () => {
                 const ev = dayEvents[Number(btn.getAttribute("data-wa-cal"))];
-                if (ev) shareEventToWA(ev.title, ev.date, ev.place);
+                if (ev) shareEventToWA(ev.title, ev.date, ev.place, ev.time, ev.pamphletUrl);
               });
             });
 
@@ -840,11 +865,20 @@
           return;
         }
         const dateVal = document.getElementById("calDateInput").value;
+        const timeVal = document.getElementById("calTimeInput").value.trim();
         const titleVal = document.getElementById("calTitleInput").value.trim();
         const placeVal = document.getElementById("calPlaceInput").value.trim();
+        const pamphletVal = document.getElementById("calPamphletInput").value.trim();
         if (!dateVal || !titleVal) return;
 
-        calEvents.push({ id: Date.now(), date: dateVal, title: titleVal, place: placeVal || "Masjid Jami'ul Ihsan" });
+        calEvents.push({
+          id: Date.now(),
+          date: dateVal,
+          time: timeVal,
+          title: titleVal,
+          place: placeVal || "Masjid Jami'ul Ihsan",
+          pamphletUrl: pamphletVal,
+        });
         calSelectedISO = dateVal;
         saveKalenderLocal();
         renderKalender();
@@ -858,6 +892,32 @@
       const loginModal = document.getElementById("loginModal");
       const inAdminPwd = document.getElementById("inAdminPwd");
       const loginErrorText = document.getElementById("loginErrorText");
+
+      function openOrLogoutPengurus() {
+        if (isAdmin) {
+          isAdmin = false;
+          adminPasswordCache = "";
+          editMode = false;
+          updateEditButtonUI();
+          renderGaleri();
+          renderKalender();
+          showToast("Keluar dari Mode Pengurus");
+        } else {
+          loginErrorText.textContent = "Password salah!";
+          loginErrorText.classList.add("hidden");
+          inAdminPwd.value = "";
+          loginModal.classList.remove("hidden");
+          setTimeout(() => inAdminPwd.focus(), 80);
+        }
+      }
+
+      document.getElementById("toggleEditModeBtn")?.addEventListener("click", openOrLogoutPengurus);
+      document.getElementById("bottomPengurusBtn")?.addEventListener("click", openOrLogoutPengurus);
+      document.getElementById("closeLoginModalBtn")?.addEventListener("click", () => loginModal.classList.add("hidden"));
+      document.getElementById("cancelLoginModalBtn")?.addEventListener("click", () => loginModal.classList.add("hidden"));
+      loginModal?.addEventListener("click", (e) => {
+        if (e.target === loginModal) loginModal.classList.add("hidden");
+      });
 
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1230,27 +1290,22 @@
         const tEl = document.getElementById("agendaTitleText");
         const sEl = document.getElementById("agendaSubText");
         const cEl = document.getElementById("agendaCountdownBadge");
+        const pWrap = document.getElementById("agendaPamphletWrap");
+        const pLink = document.getElementById("agendaPamphletLink");
+        const pImg = document.getElementById("agendaPamphletImg");
         if (tEl) tEl.textContent = agendaData.title || "Agenda PERMAKA";
-        if (sEl) sEl.textContent = `📅 ${agendaData.date || "-"} • ${agendaData.place || "-"}`;
-
-        if (cEl) {
-          const target = parseTargetDateISO();
-          if (target) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            target.setHours(0, 0, 0, 0);
-            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
-            if (diffDays > 0) {
-              cEl.textContent = `${diffDays} hari lagi`;
-              cEl.classList.remove("hidden");
-            } else if (diffDays === 0) {
-              cEl.textContent = "Hari Ini!";
-              cEl.classList.remove("hidden");
-            } else {
-              cEl.classList.add("hidden");
-            }
+        if (sEl) {
+          const timePart = agendaData.time ? ` • ⏰ ${agendaData.time}` : "";
+          sEl.textContent = `📅 ${agendaData.date || "-"}${timePart} • ${agendaData.place || "-"}`;
+        }
+        if (pWrap && pLink && pImg) {
+          const imgUrl = normalizeDriveImageUrl(agendaData.pamphletUrl);
+          if (imgUrl) {
+            pLink.href = agendaData.pamphletUrl;
+            pImg.src = imgUrl;
+            pWrap.classList.remove("hidden");
           } else {
-            cEl.classList.add("hidden");
+            pWrap.classList.add("hidden");
           }
         }
       }
@@ -1288,7 +1343,13 @@
       }
 
       document.getElementById("shareAgendaWaBtn")?.addEventListener("click", () => {
-        shareEventToWA(agendaData.title || "Agenda PERMAKA", agendaData.targetISO || calSelectedISO, agendaData.place);
+        shareEventToWA(
+          agendaData.title || "Agenda PERMAKA",
+          agendaData.targetISO || calSelectedISO,
+          agendaData.place,
+          agendaData.time,
+          agendaData.pamphletUrl
+        );
       });
 
       const editAgendaModal = document.getElementById("editAgendaModal");
@@ -1296,7 +1357,9 @@
         document.getElementById("inAgendaTitle").value = agendaData.title || "";
         document.getElementById("inAgendaDate").value = agendaData.date || "";
         document.getElementById("inAgendaTargetISO").value = agendaData.targetISO || "";
+        document.getElementById("inAgendaTime").value = agendaData.time || "";
         document.getElementById("inAgendaPlace").value = agendaData.place || "";
+        document.getElementById("inAgendaPamphlet").value = agendaData.pamphletUrl || "";
         editAgendaModal.classList.remove("hidden");
       });
       document.getElementById("closeAgendaModalBtn").addEventListener("click", () => editAgendaModal.classList.add("hidden"));
@@ -1307,7 +1370,9 @@
           title: document.getElementById("inAgendaTitle").value.trim() || "Agenda PERMAKA",
           date: document.getElementById("inAgendaDate").value.trim() || "-",
           targetISO: document.getElementById("inAgendaTargetISO").value || "",
+          time: document.getElementById("inAgendaTime").value.trim() || "",
           place: document.getElementById("inAgendaPlace").value.trim() || "Masjid Jami'ul Ihsan",
+          pamphletUrl: document.getElementById("inAgendaPamphlet").value.trim() || "",
         };
         saveAgendaLocal();
         renderAgenda();
