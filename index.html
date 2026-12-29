@@ -879,6 +879,7 @@
                 calEvents = calEvents.filter((ev) => String(ev.id) !== id);
                 saveKalenderLocal();
                 renderKalender();
+                renderAgenda();
                 await pushKalenderToCloud();
                 showToast("Jadwal dihapus");
               });
@@ -937,6 +938,7 @@
         calSelectedISO = dateVal;
         saveKalenderLocal();
         renderKalender();
+        renderAgenda();
         await pushKalenderToCloud();
         e.target.reset();
         document.getElementById("calDateInput").value = dateVal;
@@ -1487,6 +1489,7 @@
               saveKalenderLocal();
             }
             renderKalender();
+            renderAgenda();
           }
         } catch (e) {}
       }
