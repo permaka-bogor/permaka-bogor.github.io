@@ -91,6 +91,13 @@
         <button id="addUmkmBtn" type="button" class="admin-only hidden px-3.5 py-2 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold shadow transition">
           + Tambah UMKM
         </button>
+        <button id="exportJsonBtn" type="button" class="admin-only hidden px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/35 text-xs font-bold text-emerald-200 transition" title="Unduh backup JSON">
+          ⬇ Backup
+        </button>
+        <button id="importJsonBtn" type="button" class="admin-only hidden px-3 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/35 text-xs font-bold text-sky-200 transition" title="Import file backup JSON">
+          ⬆ Restore
+        </button>
+        <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
       </div>
     </header>
 
@@ -604,33 +611,80 @@
       document.getElementById("addUmkmBtn").addEventListener("click", () => openUmkmModal(null));
       document.getElementById("closeUmkmModalBtn").addEventListener("click", () => umkmModal.classList.add("hidden"));
       document.getElementById("cancelUmkmModalBtn").addEventListener("click", () => umkmModal.classList.add("hidden"));
-      document.getElementById("umkmForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const idVal = document.getElementById("inId").value;
-        const catVal = document.getElementById("inCategory").value.trim() || "Lainnya";
-        const iconVal = document.getElementById("inIcon").value.trim() || getIconByCategory(catVal);
-        const payload = {
-          id: idVal ? Number(idVal) : Date.now(),
-          icon: iconVal,
-          name: document.getElementById("inName").value.trim(),
-          category: catVal,
-          owner: document.getElementById("inOwner").value.trim(),
-          desc: document.getElementById("inDesc").value.trim(),
-          wa: document.getElementById("inWa").value.trim(),
-          hours: document.getElementById("inHours").value.trim(),
-        };
 
-        if (idVal) {
-          const idx = items.findIndex((x) => x.id === Number(idVal));
-          if (idx >= 0) items[idx] = payload;
-          showToast("Data UMKM diperbarui ✅");
-        } else {
-          items.unshift(payload);
-          showToast("UMKM baru ditambahkan ✅");
+      // Ekspor JSON (Backup Pengurus)
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        if (!isAdmin) return;
+        try {
+          const payload = {
+            app: "umkm-permaka-bogor",
+            exportedAt: new Date().toISOString(),
+            total: items.length,
+            items,
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const dateTag = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `umkm-permaka-backup-${dateTag}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Backup JSON berhasil diunduh ✅");
+        } catch (err) {
+          showToast("Gagal membuat backup JSON");
         }
-        saveItems();
-        umkmModal.classList.add("hidden");
-        render();
+      });
+
+      // Import JSON (Restore Pengurus)
+      const importJsonInput = document.getElementById("importJsonInput");
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        if (!isAdmin) return;
+        importJsonInput.value = "";
+        importJsonInput.click();
+      });
+      importJsonInput.addEventListener("change", (e) => {
+        if (!isAdmin) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            const importedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : null);
+            if (!importedList) {
+              showToast("Format file JSON tidak sesuai");
+              return;
+            }
+            const cleaned = importedList
+              .filter((x) => x && typeof x === "object" && String(x.name || "").trim())
+              .map((x, i) => ({
+                id: Number(x.id) || Date.now() + i,
+                icon: String(x.icon || getIconByCategory(x.category)).trim() || "🛍️",
+                name: String(x.name || "").trim(),
+                category: String(x.category || "Lainnya").trim() || "Lainnya",
+                owner: String(x.owner || "-").trim(),
+                desc: String(x.desc || "").trim(),
+                wa: String(x.wa || "").trim(),
+                hours: String(x.hours || "").trim(),
+              }));
+            if (cleaned.length === 0) {
+              showToast("File JSON kosong / tidak ada data UMKM");
+              return;
+            }
+            items = cleaned;
+            saveItems();
+            visibleCount = PAGE_SIZE;
+            activeCategory = "Semua";
+            render();
+            showToast(`Restore ${cleaned.length} UMKM berhasil ✅`);
+          } catch (err) {
+            showToast("File JSON rusak atau tidak valid");
+          }
+        };
+        reader.readAsText(file);
       });
 
       loadItems();
