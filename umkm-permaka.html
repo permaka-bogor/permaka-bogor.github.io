@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UMKM Warga — PERMAKA Bogor</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0d2b2b" />
+  <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=18rrOd6ovgicHk6T1LUlJwLQh04_BF0F1&sz=w192" />
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=18rrOd6ovgicHk6T1LUlJwLQh04_BF0F1&sz=w192" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -106,8 +110,6 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <input id="searchInput" type="text" placeholder="🔍 Cari warung, kopi, seblak, bengkel, jasa..." class="input-dark w-full sm:max-w-sm rounded-xl px-3.5 py-2 text-xs sm:text-sm" />
         <div class="flex items-center gap-2 text-[11px] text-slate-400 font-semibold">
-          <span id="syncStatusText">Siap</span>
-          <span>•</span>
           <span id="countLabel">0 usaha</span>
         </div>
       </div>
@@ -125,7 +127,7 @@
     </div>
 
     <footer class="text-center text-[11px] text-slate-500 pt-2">
-      © 2026 <strong class="text-slate-300">PERMAKA Bogor</strong> • Data tersimpan otomatis di Google Sheets
+      © 2026 <strong class="text-slate-300">PERMAKA</strong> (Pemuda Remaja Kawakilan II)
     </footer>
   </div>
 
@@ -357,8 +359,6 @@
       }
 
       async function pushUmkmToCloud() {
-        const syncEl = document.getElementById("syncStatusText");
-        if (syncEl) syncEl.textContent = "Menyimpan...";
         try {
           await fetch(AUTH_API_URL, {
             method: "POST",
@@ -368,15 +368,10 @@
               umkm_items: items,
             }),
           });
-          if (syncEl) syncEl.textContent = "Tersimpan di Sheets ✅";
-        } catch (e) {
-          if (syncEl) syncEl.textContent = "Tersimpan lokal";
-        }
+        } catch (e) {}
       }
 
       async function pullUmkmFromCloud() {
-        const syncEl = document.getElementById("syncStatusText");
-        if (syncEl) syncEl.textContent = "Sinkron...";
         try {
           const res = await fetch(AUTH_API_URL);
           const json = await res.json();
@@ -384,13 +379,8 @@
             items = json.data.umkm_items;
             saveItems();
             render();
-            if (syncEl) syncEl.textContent = "Terhubung Sheets ✅";
-          } else if (syncEl) {
-            syncEl.textContent = "Siap";
           }
-        } catch (e) {
-          if (syncEl) syncEl.textContent = "Mode lokal";
-        }
+        } catch (e) {}
       }
 
       function updateAdminUI() {
