@@ -840,6 +840,11 @@
       let editMode = false;
       let toastTimer = null;
       let activeGaleriCategory = "Semua";
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
       let menus = [
         {
           icon: "💰",
@@ -1792,10 +1797,6 @@
       // ================= SARAN & MASUKAN =================
       const BAD_WORDS = ["anjing", "babi", "bangsat", "kontol", "memek", "goblok", "tolol", "bajingan", "kampret"];
 
-      function getTodayKey() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      }
       function getSaranQuota() {
         try {
           const raw = localStorage.getItem(SARAN_QUOTA_KEY);
