@@ -1803,6 +1803,222 @@
         pwaBanner?.classList.add("hidden");
         showToast("Terima kasih sudah memasang Aplikasi PERMAKA! 🎉");
       });
+
+      // ================= TANGGAL OTOMATIS & HIJRIAH =================
+      function getHijriDateLabel(dateObj) {
+        try {
+          return new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          }).format(dateObj);
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function updateLiveDate() {
+        const el = document.getElementById("liveDateText");
+        if (!el) return;
+        const now = new Date();
+        const masehi = now.toLocaleDateString("id-ID", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        const hijri = getHijriDateLabel(now);
+        el.textContent = hijri ? `${masehi} • ${hijri}` : masehi;
+      }
+
+      // ================= JADWAL SHOLAT (BOGOR / PAMIJAHAN) =================
+      async function fetchPrayerTimes() {
+        const statusEl = document.getElementById("prayerStatusText");
+        try {
+          const res = await fetch(
+            "https://api.aladhan.com/v1/timingsByCity?city=Bogor&country=Indonesia&method=20"
+          );
+          const json = await res.json();
+          if (json && json.code === 200 && json.data && json.data.timings) {
+            const t = json.data.timings;
+            const clean = (v) => String(v || "--:--").split(" ")[0];
+            const set = (id, val) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = clean(val);
+            };
+            set("ptFajr", t.Fajr);
+            set("ptDhuhr", t.Dhuhr);
+            set("ptAsr", t.Asr);
+            set("ptMaghrib", t.Maghrib);
+            set("ptIsha", t.Isha);
+            if (statusEl) statusEl.textContent = "WIB • Kemenag RI";
+          } else if (statusEl) {
+            statusEl.textContent = "Gagal memuat";
+          }
+        } catch (e) {
+          if (statusEl) statusEl.textContent = "Offline";
+        }
+      }
+
+      // ================= AGENDA TERDEKAT =================
+      function loadAgendaLocal() {
+        try {
+          const raw = localStorage.getItem(AGENDA_KEY);
+          if (raw) agendaData = { ...agendaData, ...JSON.parse(raw) };
+        } catch (e) {}
+      }
+
+      function saveAgendaLocal() {
+        try {
+          localStorage.setItem(AGENDA_KEY, JSON.stringify(agendaData));
+        } catch (e) {}
+      }
+
+      function renderAgenda() {
+        const titleEl = document.getElementById("agendaTitleText");
+        const subEl = document.getElementById("agendaSubText");
+        const badgeEl = document.getElementById("agendaCountdownBadge");
+        if (titleEl) titleEl.textContent = agendaData.title || "Agenda PERMAKA";
+        if (subEl) {
+          const parts = [];
+          if (agendaData.date) parts.push(`📅 ${agendaData.date}`);
+          if (agendaData.place) parts.push(agendaData.place);
+          subEl.textContent = parts.join(" • ");
+        }
+        if (badgeEl && agendaData.targetISO && /^\d{4}-\d{2}-\d{2}$/.test(agendaData.targetISO)) {
+          const [y, m, d] = agendaData.targetISO.split("-").map(Number);
+          const target = new Date(y, m - 1, d);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+          if (diffDays === 0) {
+            badgeEl.textContent = "HARI INI";
+            badgeEl.classList.remove("hidden");
+          } else if (diffDays > 0) {
+            badgeEl.textContent = `${diffDays} hari lagi`;
+            badgeEl.classList.remove("hidden");
+          } else {
+            badgeEl.classList.add("hidden");
+          }
+        }
+      }
+
+      document.getElementById("shareAgendaWaBtn")?.addEventListener("click", () => {
+        shareEventToWA(
+          agendaData.title,
+          agendaData.targetISO,
+          agendaData.place,
+          agendaData.time,
+          agendaData.pamphletUrl
+        );
+      });
+
+      const editAgendaModal = document.getElementById("editAgendaModal");
+      document.getElementById("editAgendaBtn")?.addEventListener("click", () => {
+        document.getElementById("inAgendaTitle").value = agendaData.title || "";
+        document.getElementById("inAgendaDate").value = agendaData.date || "";
+        document.getElementById("inAgendaTargetISO").value = agendaData.targetISO || "";
+        document.getElementById("inAgendaTime").value = agendaData.time || "";
+        document.getElementById("inAgendaPlace").value = agendaData.place || "";
+        document.getElementById("inAgendaPamphlet").value = agendaData.pamphletUrl || "";
+        editAgendaModal?.classList.remove("hidden");
+      });
+      document.getElementById("closeAgendaModalBtn")?.addEventListener("click", () => editAgendaModal?.classList.add("hidden"));
+      document.getElementById("cancelAgendaModalBtn")?.addEventListener("click", () => editAgendaModal?.classList.add("hidden"));
+      editAgendaModal?.addEventListener("click", (e) => {
+        if (e.target === editAgendaModal) editAgendaModal.classList.add("hidden");
+      });
+      document.getElementById("editAgendaForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        agendaData = {
+          title: document.getElementById("inAgendaTitle").value.trim(),
+          date: document.getElementById("inAgendaDate").value.trim(),
+          targetISO: document.getElementById("inAgendaTargetISO").value.trim(),
+          time: document.getElementById("inAgendaTime").value.trim(),
+          place: document.getElementById("inAgendaPlace").value.trim(),
+          pamphletUrl: document.getElementById("inAgendaPamphlet").value.trim(),
+        };
+        saveAgendaLocal();
+        renderAgenda();
+        renderKalender();
+        editAgendaModal?.classList.add("hidden");
+        showToast("Agenda diperbarui ✅");
+      });
+
+      // ================= KIRIM SARAN WARGA =================
+      document.getElementById("saranForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (getSaranQuota() >= 3) {
+          showToast("Batas kirim saran hari ini (3/3) sudah tercapai.");
+          return;
+        }
+        const name = (document.getElementById("saranName").value || "").trim() || "Anonim";
+        const topic = document.getElementById("saranTopic").value;
+        const text = (document.getElementById("saranText").value || "").trim();
+        if (!text) return;
+
+        const lower = text.toLowerCase();
+        if (BAD_WORDS.some((w) => lower.includes(w))) {
+          showToast("Mohon gunakan bahasa yang sopan 🙏");
+          return;
+        }
+
+        const item = {
+          id: Date.now(),
+          name,
+          topic,
+          text,
+          time: new Date().toLocaleString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        };
+
+        saranList.unshift(item);
+        saveSaranLocal();
+        renderSaranList();
+        incSaranQuota();
+        e.target.reset();
+        showToast("Terima kasih! Saran Anda terkirim ✅");
+
+        try {
+          await fetch(AUTH_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ portal_saran: [item] }),
+          });
+        } catch (err) {}
+      });
+
+      // ================= INISIALISASI HALAMAN =================
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === "light") applyTheme("light");
+      } catch (e) {}
+
+      load();
+      loadAnnLocal();
+      loadAgendaLocal();
+      loadGaleriLocal();
+      loadKalenderLocal();
+      loadSaranLocal();
+
+      updateLiveDate();
+      renderAnnouncement();
+      renderAgenda();
+      updateEditButtonUI();
+      renderGaleri();
+      renderKalender();
+      renderSaranList();
+
+      const calDateInp = document.getElementById("calDateInput");
+      if (calDateInp) calDateInp.value = calSelectedISO;
+
+      fetchPrayerTimes();
+      pullGaleriFromCloud();
     })();
   </script>
 </body>
