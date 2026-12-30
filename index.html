@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PERMAKA Bogor — Masjid Jami'ul Ihsan</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0d2b2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PERMAKA" />
+  <link rel="icon" type="image/jpeg" href="logo-permaka.jpeg" />
+  <link rel="apple-touch-icon" href="logo-permaka.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -317,7 +324,7 @@
     <section id="menuSection" class="space-y-3">
       <div class="flex items-center justify-between px-1">
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-200/90">Layanan Utama</h2>
-        <span id="menuCountText" class="text-[11px] text-slate-400">4 Menu</span>
+        <span id="menuCountText" class="text-[11px] text-slate-400">6 Menu</span>
       </div>
 
       <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4"></div>
@@ -971,7 +978,6 @@
             if (Array.isArray(parsed) && parsed.length > 0) menus = parsed;
           }
         } catch (e) {}
-        // Pastikan link Keuangan Pengajian, Naskah & Surat, serta PB PERMAKA selalu mengarah ke repo yang benar
         if (menus[0]) {
           menus[0].title = "Keuangan Pengajian";
           if (!menus[0].url || menus[0].url === "#" || menus[0].url.includes("#kalender")) {
@@ -988,7 +994,6 @@
         if (menus[2] && (!menus[2].url || menus[2].url === "#" || menus[2].url.includes("pembukuan-kok-badminton"))) {
           menus[2].url = "https://permaka-bogor.github.io/keuangan-badminton/";
         }
-        // Ubah menu Game Flappy Kok lama (atau yang belum ada) menjadi Ludo PERMAKA
         const flappyIdx = menus.findIndex((m) => m.url === "flappy-kok-permaka.html");
         if (flappyIdx !== -1) {
           menus[flappyIdx] = {
@@ -1813,23 +1818,6 @@
         }
       }
 
-      function parseTargetDateISO() {
-        if (agendaData.targetISO && /^\d{4}-\d{2}-\d{2}$/.test(agendaData.targetISO)) {
-          return new Date(agendaData.targetISO + "T00:00:00");
-        }
-        const raw = String(agendaData.date || "").toLowerCase();
-        const monthMap = {
-          januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5,
-          juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11,
-          jan: 0, feb: 1, mar: 2, apr: 3, jun: 5, jul: 6, agu: 7, sep: 8, okt: 9, nov: 10, des: 11,
-        };
-        const match = raw.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
-        if (match && monthMap[match[2]] !== undefined) {
-          return new Date(Number(match[3]), monthMap[match[2]], Number(match[1]));
-        }
-        return null;
-      }
-
       function loadAgendaLocal() {
         try {
           const raw = localStorage.getItem(AGENDA_KEY);
@@ -1840,7 +1828,6 @@
         try { localStorage.setItem(AGENDA_KEY, JSON.stringify(agendaData)); } catch (e) {}
       }
 
-      // Mengambil 1 agenda terdekat dari Kalender Kegiatan (>= hari ini)
       function getNearestUpcomingEvent() {
         const todayISO = getTodayKey();
         const upcoming = getAllCalendarEvents()
@@ -1849,7 +1836,6 @@
         return upcoming.length > 0 ? upcoming[0] : null;
       }
 
-      // Cari foto pamflet otomatis dari event, agenda utama, atau Galeri Kegiatan
       function findPamphletUrlForEvent(ev) {
         if (ev && ev.pamphletUrl) return String(ev.pamphletUrl).trim();
         if (agendaData && agendaData.pamphletUrl) return String(agendaData.pamphletUrl).trim();
@@ -1891,7 +1877,6 @@
           year: "numeric",
         });
 
-        // Hitung mundur hari
         const todayObj = new Date();
         todayObj.setHours(0, 0, 0, 0);
         const diffDays = Math.round((evDateObj - todayObj) / (1000 * 60 * 60 * 24));
@@ -1907,7 +1892,6 @@
         }
         if (iconBox) iconBox.textContent = "🎉";
         if (waBtn) waBtn.classList.remove("hidden");
-        // Foto pamflet sengaja tidak ditampilkan di kartu atas agar tetap ringkas
         if (pWrap) pWrap.classList.add("hidden");
       }
       async function pushAgendaToCloud() {
@@ -2011,6 +1995,12 @@
       if (calDateInp) calDateInp.value = calSelectedISO;
       pullAgendaFromCloud();
       pullGaleriFromCloud();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
     })();
   </script>
 </body>
