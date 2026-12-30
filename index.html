@@ -757,6 +757,27 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <!-- BANNER INSTAL APLIKASI (PWA) OTOMATIS -->
+  <div id="pwaInstallBanner" class="hidden fixed left-3 right-3 bottom-20 md:bottom-5 md:left-auto md:right-5 md:w-96 z-40 rounded-2xl p-3.5 shadow-2xl border border-amber-300/40 bg-[#0b1f1f]/95 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl overflow-hidden bg-white p-0.5 shrink-0 ring-2 ring-amber-300/40">
+        <img src="logo-permaka.jpeg" alt="Logo PERMAKA" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'" />
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="text-xs font-extrabold text-amber-200 leading-tight">Instal Aplikasi PERMAKA?</p>
+        <p id="pwaInstallSub" class="text-[11px] text-slate-300 mt-0.5 leading-snug">Pasang di layar utama HP agar lebih cepat &amp; hemat kuota.</p>
+      </div>
+      <div class="flex flex-col gap-1 shrink-0">
+        <button id="pwaInstallBtn" type="button" class="gold-gradient text-teal-950 px-3 py-1.5 rounded-lg text-[11px] font-extrabold shadow hover:opacity-95">
+          Instal
+        </button>
+        <button id="pwaDismissBtn" type="button" class="text-[10px] font-bold text-slate-400 hover:text-white">
+          Nanti
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbxi86gWazeT5miqaoLQPFnsiItCUcyOJD5MKYN_HapgQmXEOW7IBOVqVz2AAXBaviZqnw/exec";
@@ -1721,6 +1742,67 @@
           });
         });
       }
+
+      // ================= FITUR INSTAL APLIKASI (PWA) OTOMATIS =================
+      const PWA_DISMISS_KEY = "portal_permaka_pwa_dismiss_v1";
+      const pwaBanner = document.getElementById("pwaInstallBanner");
+      const pwaInstallBtn = document.getElementById("pwaInstallBtn");
+      const pwaDismissBtn = document.getElementById("pwaDismissBtn");
+      const pwaInstallSub = document.getElementById("pwaInstallSub");
+      let deferredPrompt = null;
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isDismissed = (() => {
+        try {
+          const ts = Number(localStorage.getItem(PWA_DISMISS_KEY) || 0);
+          return ts && (Date.now() - ts) < 1000 * 60 * 60 * 24 * 3; // sembunyi 3 hari jika pilih Nanti
+        } catch (e) { return false; }
+      })();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone && !isDismissed && pwaBanner) {
+          pwaBanner.classList.remove("hidden");
+        }
+      });
+
+      // Fallback khusus iPhone (Safari) karena Safari tidak punya beforeinstallprompt
+      if (isIos && !isStandalone && !isDismissed && pwaBanner) {
+        if (pwaInstallSub) pwaInstallSub.textContent = "Ketuk ikon Bagikan lalu pilih 'Tambah ke Layar Utama'.";
+        if (pwaInstallBtn) pwaInstallBtn.textContent = "Mengerti";
+        setTimeout(() => pwaBanner.classList.remove("hidden"), 1500);
+      }
+
+      pwaInstallBtn?.addEventListener("click", async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          pwaBanner?.classList.add("hidden");
+          if (outcome === "accepted") showToast("Aplikasi PERMAKA berhasil dipasang ✅");
+        } else {
+          pwaBanner?.classList.add("hidden");
+          showToast("Ketuk ⋮ lalu 'Tambahkan ke layar utama'");
+        }
+      });
+
+      pwaDismissBtn?.addEventListener("click", () => {
+        pwaBanner?.classList.add("hidden");
+        try { localStorage.setItem(PWA_DISMISS_KEY, String(Date.now())); } catch (e) {}
+      });
+
+      window.addEventListener("appinstalled", () => {
+        pwaBanner?.classList.add("hidden");
+        showToast("Terima kasih sudah memasang Aplikasi PERMAKA! 🎉");
+      });
     })();
   </script>
 </body>
