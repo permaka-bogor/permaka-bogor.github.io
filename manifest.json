@@ -7,14 +7,14 @@
   "theme_color": "#0d2b2b",
   "icons": [
     {
-      "src": "https://drive.google.com/thumbnail?id=18rrOd6ovgicHk6T1LUlJwLQh04_BF0F1&sz=w192",
+      "src": "logo-permaka.jpeg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/jpeg"
     },
     {
-      "src": "https://drive.google.com/thumbnail?id=18rrOd6ovgicHk6T1LUlJwLQh04_BF0F1&sz=w512",
+      "src": "logo-permaka.jpeg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
