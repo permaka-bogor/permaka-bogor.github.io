@@ -214,9 +214,95 @@
       border: 1px solid rgba(243, 223, 179, 0.65) !important;
       box-shadow: 0 0 14px rgba(212, 175, 106, 0.25);
     }
+
+    /* Tampilan khusus Cetak / Simpan PDF Poster QR Code A4 */
+    #qrPrintPoster { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body {
+        background: #0a2221 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#qrPrintPoster) {
+        display: none !important;
+      }
+      #qrPrintPoster {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 210mm;
+        min-height: 297mm;
+        padding: 14mm;
+        background: linear-gradient(165deg, #0d2b2b 0%, #071615 58%, #0d2b2b 100%) !important;
+        color: #ffffff !important;
+        box-sizing: border-box;
+      }
+    }
   </style>
 </head>
 <body class="pb-28 md:pb-14">
+
+  <!-- POSTER A4 KHUSUS CETAK / SIMPAN PDF QR CODE -->
+  <section id="qrPrintPoster" aria-hidden="true">
+    <div style="text-align:center; border:2px solid rgba(212,175,106,0.45); border-radius:20px; padding:24px 20px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <p class="font-arabic" style="font-size:32px; color:#f3dfb3; margin:0 0 8px;">مسجد جامع الإحسان</p>
+        <div style="display:inline-block; padding:4px 16px; border-radius:999px; border:1px solid #d4af6a; color:#f3dfb3; font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase;">Portal Digital Resmi</div>
+        <h1 style="font-size:40px; font-weight:800; margin:10px 0 4px; color:#ffffff;">PERMAKA <span style="color:#f3dfb3;">BOGOR</span></h1>
+        <p style="font-size:12px; color:#e2e8f0; margin:0;">Pemuda Remaja Kawakilan II • Ds. Pasarean, Kec. Pamijahan, Kab. Bogor</p>
+      </div>
+
+      <div style="margin:18px auto; background:#ffffff; padding:20px; border-radius:24px; border:3px solid #d4af6a; display:inline-block;">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=6&color=0d2b2b&bgcolor=ffffff&data=https%3A%2F%2Fpermaka-bogor.github.io%2F"
+          alt="QR Code https://permaka-bogor.github.io/"
+          style="width:240px; height:240px; display:block; margin:0 auto;"
+        />
+        <p style="font-size:11px; font-weight:800; color:#065f46; text-transform:uppercase; letter-spacing:1px; margin:10px 0 2px;">Arahkan Kamera HP ke Sini</p>
+        <p style="font-size:13px; font-weight:800; color:#0d2b2b; margin:0;">https://permaka-bogor.github.io/</p>
+      </div>
+
+      <div>
+        <p style="font-size:14px; font-weight:800; color:#f3dfb3; margin:0 0 14px;">“Scan Sekali, Semua Info Warga &amp; Masjid Ada di Genggaman!”</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:left;">
+          <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,106,0.35); border-radius:14px; padding:10px 12px;">
+            <p style="font-size:12px; font-weight:800; color:#f3dfb3; margin:0;">🕌 Jadwal Sholat &amp; Agenda</p>
+            <p style="font-size:10px; color:#e2e8f0; margin:2px 0 0;">Waktu sholat Bogor/Pamijahan &amp; kalender kegiatan.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,106,0.35); border-radius:14px; padding:10px 12px;">
+            <p style="font-size:12px; font-weight:800; color:#f3dfb3; margin:0;">💰 Keuangan Pengajian</p>
+            <p style="font-size:10px; color:#e2e8f0; margin:2px 0 0;">Transparansi laporan kas &amp; donasi warga.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,106,0.35); border-radius:14px; padding:10px 12px;">
+            <p style="font-size:12px; font-weight:800; color:#f3dfb3; margin:0;">🏸 PB PERMAKA</p>
+            <p style="font-size:10px; color:#e2e8f0; margin:2px 0 0;">Pembukuan kok, modal putar &amp; rincian pemain.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,106,0.35); border-radius:14px; padding:10px 12px;">
+            <p style="font-size:12px; font-weight:800; color:#f3dfb3; margin:0;">🛍️ UMKM Warga</p>
+            <p style="font-size:10px; color:#e2e8f0; margin:2px 0 0;">Etalase usaha &amp; jasa tetangga langsung via WA.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,106,0.35); border-radius:14px; padding:10px 12px;">
+            <p style="font-size:12px; font-weight:800; color:#f3dfb3; margin:0;">📄 Naskah &amp; Galeri</p>
+            <p style="font-size:10px; color:#e2e8f0; margin:2px 0 0;">Teks MC, tahlil, doa &amp; dokumentasi foto.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,106,0.35); border-radius:14px; padding:10px 12px;">
+            <p style="font-size:12px; font-weight:800; color:#f3dfb3; margin:0;">💬 Kotak Saran &amp; Ludo</p>
+            <p style="font-size:10px; color:#e2e8f0; margin:2px 0 0;">Aspirasi warga &amp; game hiburan bersama.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div style="background:#d4af6a; color:#0a2221; border-radius:12px; padding:10px 14px; font-size:11px; font-weight:800;">
+          ✨ Tips: Buka lewat Chrome → Ketuk ⋮ → Pilih “Tambahkan ke layar utama” agar jadi aplikasi di HP!
+        </div>
+        <p style="font-size:11px; color:#e2e8f0; margin:10px 0 0;">Instagram: <strong style="color:#f3dfb3;">@permaka_bogor</strong> &nbsp;•&nbsp; TikTok: <strong style="color:#f3dfb3;">@permaka_bogor</strong></p>
+      </div>
+    </div>
+  </section>
 
   <!-- 1. SPLASH SCREEN -->
   <div id="splashScreen" aria-hidden="true">
@@ -269,6 +355,9 @@
         <div class="flex items-center gap-2 shrink-0">
           <button id="themeToggleBtn" type="button" title="Ganti Tema" class="w-9 h-9 rounded-full glass-dark flex items-center justify-center text-sm hover:bg-white/15 transition">
             ☀️
+          </button>
+          <button id="openQrPortalBtn" type="button" title="QR Code Portal PERMAKA" class="px-3 py-2 rounded-full glass-dark text-[11px] font-extrabold text-amber-200 border border-amber-300/30 hover:bg-white/15 transition">
+            📲 QR
           </button>
           <button id="toggleEditModeBtn" type="button" class="px-3 py-2 rounded-full glass-dark text-[11px] font-extrabold text-amber-200 border border-amber-300/30 hover:bg-white/15 transition">
             🔐 Pengurus
@@ -591,7 +680,7 @@
 
     <footer class="text-center pt-2">
       <p class="text-[11px] text-slate-500">
-        © 2026 <strong class="text-slate-300">PERMAKA Bogor</strong> • Pemuda Remaja Kawakilan II — Masjid Jami'ul Ihsan
+        © 2026 <strong class="text-slate-300">PERMAKA</strong> (Pemuda Remaja Kawakilan II)
       </p>
     </footer>
   </div>
@@ -797,6 +886,36 @@
           <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold">Simpan Menu</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL QR CODE PORTAL PERMAKA -->
+  <div id="qrPortalModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0b1f1f] rounded-3xl shadow-2xl border border-amber-300/30 w-full max-w-sm p-5 space-y-4 text-white text-center">
+      <div class="flex items-start justify-between gap-2 text-left">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-200">QR Code Portal PERMAKA</h3>
+          <p class="text-[11px] text-slate-400">Scan untuk membuka portal resmi warga &amp; masjid.</p>
+        </div>
+        <button id="closeQrPortalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="bg-white rounded-2xl p-4 inline-flex flex-col items-center gap-2 mx-auto shadow-lg">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=6&color=0d2b2b&bgcolor=ffffff&data=https%3A%2F%2Fpermaka-bogor.github.io%2F"
+          alt="QR Code https://permaka-bogor.github.io/"
+          class="w-56 h-56 rounded-lg block"
+          onerror="this.src='https://placehold.co/280x280/0d2b2b/f3dfb3?text=QR+PERMAKA';"
+        />
+        <p class="text-[11px] font-extrabold text-teal-950 select-all">https://permaka-bogor.github.io/</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="printQrPortalBtn" type="button" class="flex-1 py-2.5 rounded-xl gold-gradient text-teal-950 text-xs font-extrabold hover:opacity-95 transition">
+          🖨️ Cetak / Simpan PDF
+        </button>
+        <button id="closeQrPortalBtn2" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 transition">
+          Tutup
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1153,21 +1272,19 @@
       editMenuModal?.addEventListener("click", (e) => {
         if (e.target === editMenuModal) editMenuModal.classList.add("hidden");
       });
-      document.getElementById("editMenuForm")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const idx = Number(document.getElementById("editMenuIdx").value);
-        if (!menus[idx]) return;
-        menus[idx] = {
-          ...menus[idx],
-          icon: document.getElementById("inMenuIcon").value.trim() || "📌",
-          title: document.getElementById("inMenuTitle").value.trim(),
-          desc: document.getElementById("inMenuDesc").value.trim(),
-          url: document.getElementById("inMenuUrl").value.trim() || "#",
-        };
-        saveMenusLocal();
-        render();
-        editMenuModal.classList.add("hidden");
-        showToast("Menu berhasil diperbarui ✅");
+
+      // ================= MODAL QR CODE PORTAL =================
+      const qrPortalModal = document.getElementById("qrPortalModal");
+      document.getElementById("openQrPortalBtn")?.addEventListener("click", () => {
+        qrPortalModal?.classList.remove("hidden");
+      });
+      document.getElementById("closeQrPortalBtn")?.addEventListener("click", () => qrPortalModal?.classList.add("hidden"));
+      document.getElementById("closeQrPortalBtn2")?.addEventListener("click", () => qrPortalModal?.classList.add("hidden"));
+      qrPortalModal?.addEventListener("click", (e) => {
+        if (e.target === qrPortalModal) qrPortalModal.classList.add("hidden");
+      });
+      document.getElementById("printQrPortalBtn")?.addEventListener("click", () => {
+        window.print();
       });
 
       // ================= PAPAN PENGUMUMAN (ID / SU) =================
